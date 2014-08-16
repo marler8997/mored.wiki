@@ -197,41 +197,34 @@ Maybe support `XML-like` tags so people can delimit large objects.  For example 
 ```D
 struct Dependency
 {
-    // The fields must appear as argument 0 (the first thing) and without a name
-	@(Required, NoName(0)) 
+    @(Required, NoName(0)) 
     string name;
-	@(Required, NoName(1)) 
-	string version;
-	@(NoName(2)) 
-	string path;
+    @(Required, NoName(1)) 
+    string version;
+    @(NoName(2)) 
+    string path;
 }
 struct Configuration
 {
-    // The field can appear before the curly braces. If it does it will be
-    // the argument at index 0.
-	@(Required, NoName(0)) 
+    @(Required, NoName(0)) 
     string name;
 	
-	string targetType;
+    string targetType;
 	
-	// This type of option may not be necessary
-	@(SingularName("version"))
-	string[] versions;
-	
-	string configuration; // This field creates the ambiguity that creates
-	                      // the requirement for curly braces.  It conflicts
-						  // with the parent class field "configuration"
+    // This type of option may not be necessary
+    @(SingularName("version"))
+    string[] versions;
 }
 struct PackageDescription {
     @(Required)
     string name	
-	string description;
+    string description;
 	
-	@(SingularName("dependency"))
-	Dependency[] dependencies;
+    @(SingularName("dependency"))
+    Dependency[] dependencies;
 	
-	@(SingularName("configuration"))
-	Configuration[] configurations;
+    @(SingularName("configuration"))
+    Configuration[] configurations;
 }
 ```
 
