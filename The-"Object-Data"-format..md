@@ -141,6 +141,7 @@ Characters | Description
 \          | Used for escape sequences inside double quoted strings
 #  and //  | Single line comments
 /* and */  | Multiline comments
+< and >    | These may or may not be control characters (depends on if the language supports XML-like objects)
 
 Supports single-quoted and double-quoted strings.  You can put quotes around anything, they get removed by the parser.  The quotes allow the user to specify fields with control characters or whitespace in them.  Any character can go inside a double-quoted strings except a double quote.  Double-quoted strings also supports regular escape sequences. Any character can go inside a single-quoted string except a single-quote.  To put a single-quote inside a single-quoted string use two-consecutive single-quotes.
 
