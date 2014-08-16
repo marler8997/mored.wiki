@@ -24,8 +24,8 @@ Even though this object is missing some fields the example is still valid becaus
 
 If we indicated that any missing field was required we would get a nice error message saying that the object was missing that field.
 
-The second thing you may notice are the "curly braces" around the object.  Every object surrounds its "named fields" with "curly braces".  We'll get to "NoName" fields in a minute. The only exception to this is:
-> Rule 2: Only the "root level" object may omit its curly braces.
+The second thing you may notice are the "curly braces" around the object.  Every object surrounds its "named fields" with "curly braces" (we'll get to "NoName" fields in a minute). However, if an ODL file only represents a single object then the "curly braces" aren't necessary:
+> Rule 2: The "root level" object may omit its curly braces.
 
 ```D
     // No need for the "curly braces" because this file only represents
@@ -35,7 +35,7 @@ The second thing you may notice are the "curly braces" around the object.  Every
 ```
 
 If the file is representing a list of objects then there is no root-level object so the curly braces could not be omitted.  Note that even though the `favoriteColor` is a string like `name`, it's value has no quotes around it.
-> Rule 3: A string can omit its quotes if it contains no control characters. (see gammar section for a list of control characters)
+> Rule 3: A string can omit its quotes if it contains no whitespace and no control characters. (see grammar section for a list of control characters)
 
 Now if the application knows that the file could have multiple `Person` objects it could look like this:
 
@@ -45,17 +45,17 @@ Now if the application knows that the file could have multiple `Person` objects 
 	//       the objects are no longer at "root-level"
 	[
 	    {name "Queen Elizabeth II"}
-		{name "President Goerge W. Bush"}
+		{name "President George W. Bush"}
 	]
 ```
 	
 The `'['` character is used to delimit the start/end of any `list`.  A list can be any native data type specific to the language that holds multiple elements.  However, like the rule for omitting the root-level curly braces, the "square brackets" of a root-level list can also be ommitted.
 
 ```D
-    // No need for the "square brackets" because the application
-	// knows that this text represents a list of Person objects
-	{name "Queen Elizabeth II"}
-	{name "President Goerge W. Bush"}
+// No need for the "square brackets" because the application
+// knows that this ODL represents a list of Person objects
+{name "Queen Elizabeth II"}
+{name "President George W. Bush"}
 ```
 
 Now let's look at something more complex, something with multiple levels of nesting.
@@ -67,12 +67,12 @@ Now let's look at something more complex, something with multiple levels of nest
 	    { name "Princess Anne" birthYear 1950 }
 		{ name "Prince Andrew" birthYear 1960 children [
 		    { name "Princess Eugenie of York" birthYear 1990 }
-			{ name "Pricess Beatrice of York" birthYear 1988 }
+			{ name "Princess Beatrice of York" birthYear 1988 }
 		]}
 	]
 ```
 	
-That's great but some may think that the data is a little "verbose".  Let's modify our Person object now to let the parser know more it.
+That's great but some may think that the data is a little "verbose".  Let's modify our Person object now to let the parser know more about it.
 
 ```D
 object Person {
@@ -89,20 +89,20 @@ object Person {
 }
 ```
 
-The `Required` annotation doesn't make the syntax shorter but it does tell the parser to throw a nice error message if it finds a person without a name.  However, the `NoName(n)` annotation will help makethe data more concise.  It indicates that the field can appear before the objects "curly braces" without a name, and if it does will appear as the argument at index n.  Let's rewrite the same data now with our new `Person` object.
+The `Required` annotation doesn't make the syntax shorter but it does tell the parser to throw a nice error message if it finds a person without a name.  However, the `NoName(n)` annotation will help make the data more concise.  It indicates that the field can appear before the objects "curly braces" without a name, and if it does will appear as the argument at index n.  Let's rewrite the same data now with our new `Person` object.
 
 ```D
     "Queen Elizabeth II" 1926 [
 	    "Princess Anne" 1950;
 		"Prince Andrew" 1960 [
 		    "Princess Eugenie of York" 1990;
-			"Pricess Beatrice of York" 1988;
+			"Princess Beatrice of York" 1988;
 		]
 	]
 ```
 
 Notice that the objects now end with semi-colons.
-> Rule 4: Any object that omits its curly brace section must end with a semi-colon.
+> Rule 4: Any object that omits its curly brace section must end with a semi-colon. (Except the root level object of course)
 
 
 Note: Even if a parameter has the `NoName(n)` attribute, it can still appear as a named field inside the "curly braces" section.
@@ -187,24 +187,10 @@ There may be objects where the fields are not simply optional or required. For t
 
 Maybe support `XML-like` tags so people can delimit large objects.  For example in Apache the virtual hosts could be an array of objects inside the big configuration object.  In those cases a big delimiter would make sense.
 ```D
-    <VirtualHost>
-	    ...
-	</VirtualHost>
+<VirtualHost>
+    ...
+</VirtualHost>
 ```
-
-### Notes to Self
-
-Note: in the parser implementation, to check if a field has already appeared use this technique.
-  1. Find out the maximum number of fields in any object.
-  2. Create a bitfield that can hold that number of bits.  This should be
-     allocated on the stack and a reference to it should be passed to the other
-	 functions...or the other functions should be nested functions that have access
-	 to this bitfield.
-  3. Every time a new object is started this bitfield is cleared.  Every field in every
-     object will have a compile-time mapping to a bit that can be set in this field.
-	 Note that this can be used to tell when a new object is started but also can be
-	 used to find fields that shouldn't be duplicated.
-
 
 ### Dub Package Files Example
 
@@ -255,12 +241,12 @@ name my-package
 description "A package for demonstration purposes"
 
 // The following are all the same
-dependency vibe-d  >=0.7.13
+dependency vibe-d  >=0.7.13;
 dependency vibe-d {version >=0.7.13}
 dependency {name vibe-d version >=0.7.13}
 
 // The following are all the same
-dependency sub-package  ~master ./sub-package
+dependency sub-package  ~master ./sub-package;
 dependency sub-package  ~master {path ./sub-package}
 dependency sub-package  {version ~master path ./sub-package}
 dependency {name sub-package  version ~master path ./sub-package}
@@ -280,4 +266,17 @@ configuration "console" {
 	configuration "This not ambiguous because we are inside curly braces"
 }
 ```
+
+### Notes to Self
+
+Note: in the parser implementation, to check if a field has already appeared use this technique.
+  1. Find out the maximum number of fields in any object.
+  2. Create a bitfield that can hold that number of bits.  This should be
+     allocated on the stack and a reference to it should be passed to the other
+	 functions...or the other functions should be nested functions that have access
+	 to this bitfield.
+  3. Every time a new object is started this bitfield is cleared.  Every field in every
+     object will have a compile-time mapping to a bit that can be set in this field.
+	 Note that this can be used to tell when a new object is started but also can be
+	 used to find fields that shouldn't be duplicated.
 
