@@ -171,7 +171,7 @@ A map uses the same syntax as an object.
 
 ### What ODL doesn't do
 
-ODL tries not to do too much.  Instead of embedding application specific information in the ODL, this language takes the approach of leaving that information in the application itself and only using ODL for the data itself.  This is why ODL does not support namespaces.  It leaves the job of determining the context of a field name up to the application.  This approach seems to make more sense as application knows what context the ODL exists in anyway.
+ODL tries not to do too much.  Instead of embedding application specific information in the ODL, this language takes the approach of leaving that information in the application and only using ODL for the data itself.  This is why ODL does not support namespaces.  It leaves the job of determining the context of a field name up to the application.  This approach seems to make more sense as application knows what context the ODL exists in anyway.
 
 As of right now ODL does not support types.  This may change in the future but only for complex types.  The reason for this is so that if different organizations would like to share ODL files that contain complex literals such as date times, then instead of them having to agree upon a common format, they can use an already existing format.  However, maybe it would be better if ODL stayed out of trying to define common types and just left it up to the application and organizations to choose an already existing format.  I'll have to think about this and maybe add some common types later.
 
