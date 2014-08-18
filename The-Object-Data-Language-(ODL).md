@@ -182,27 +182,29 @@ ODL is very simliar to JSON.  One could argue that ODL is JSON with a set of ext
 * The name on an object's name/value pair needs no quotes (but could be inserted if desired), and the 'colon' after the name is omitted.
 ````
     JSON: { "name": <value> }
-	ODL:  { name <value> }
+    ODL:  { name <value> }
 ````
 * ODL supportes non-quoted strings
 ````
     JSON: { "name": "Luke" }
-	ODL:  { name Luke }
+    ODL:  { name Luke }
 ````
-* The commas between elements of a list may be omitted
+* The commas between elements of a list or name/value pairs of an object may be omitted
 ````
     JSON: [1,2,3,4]
-	ODL:  [1 2 3 4]
+    ODL:  [1 2 3 4]
+    JSON: {number:1234, string:"hello world"}
+    ODL:  {number 1234 string "hello world"}
 ````
 * A file does not have to represent a single object, but can represent a list of objects and the root level braces/brackets are optional
 ````
     // A file representing one object
     JSON: { <name-value-pairs> }
-	ODL:  <name-value-pairs>
+    ODL:  <name-value-pairs>
 	
     // A file with multiple objects
-	JSON: { objects : [ { <name-value-pairs> }, { <name-value-pairs> } ] }
-	ODL:  { <name-value-pairs> } { <name-value-pairs> }
+    JSON: { objects : [ { <name-value-pairs> }, { <name-value-pairs> } ] }
+    ODL:  { <name-value-pairs> } { <name-value-pairs> }
 ````
 * Depending on the object, some of it's name/value pairs can optionally be moved to outside of the "curly-brace" section.
 ````
