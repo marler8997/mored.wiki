@@ -273,6 +273,12 @@ Maybe support `XML-like` tags so people can delimit large objects.  For example 
 </VirtualHost>
 ```
 
+Many times a user wants to represent a list of objects, or tabular data.  When this list is long, it seems like a waste to need to rewrite the same field names over and over.  ODL should support writing the field name order once and then allow the data to just list the field values in the same order.  This would look like writing a table's column header's once and then filling in the rows below.  I'll need to come up with a syntax for this. Here's some ideas:
+```D
+myobjects [<name,age> "Jim" 32 "Jamie 24"]
+```
+
+
 ### Dub Package Files Example
 
 ```D
