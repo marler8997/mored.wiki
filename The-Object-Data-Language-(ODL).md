@@ -264,8 +264,7 @@ If an object has another object as a field (not a list of objects), then that fi
 
 ### Ideas
 
-There may be objects where the fields are not simply optional or required. For the more complex cases it may be best to provide a way for the application to pass a callback function that verifies the object has been created correctly.  This function should only be called after all previous validation has occurred. An example of a scenario where this may be necessary is when some fields are required as groups, meaning, field `a` is only required if field `b` exists.  Maybe these situations could be handled by creating `required groups`, but this may not cover all cases.  If it doesn't then passing a callback function will cover all cases and would not require the extra code to support `required groups`.
-
+###### XML-Like tags for large objects
 Maybe support `XML-like` tags so people can delimit large objects.  For example in Apache the virtual hosts could be an array of objects inside the big configuration object.  In those cases a big delimiter would make sense.
 ```D
 <VirtualHost>
@@ -273,11 +272,17 @@ Maybe support `XML-like` tags so people can delimit large objects.  For example 
 </VirtualHost>
 ```
 
+###### Tabular Data (Lists of Objects)
 Many times a user wants to represent a list of objects, or tabular data.  When this list is long, it seems like a waste to need to rewrite the same field names over and over.  ODL should support writing the field name order once and then allow the data to just list the field values in the same order.  This would look like writing a table's column header's once and then filling in the rows below.  I'll need to come up with a syntax for this. Here's some ideas:
 ```D
-myobjects [<name,age> "Jim" 32 "Jamie 24"]
+// Syntax 1
+myobjects <name age> ["Jim" 32 "Jamie" 24]
+// Syntax 2
+myobjects <name age> "Jim" 32 "Jamie" 24;
 ```
 
+###### Use `validateObject` callback in parser implementation.
+There may be objects where the fields are not simply optional or required. For the more complex cases it may be best to provide a way for the application to pass a callback function that verifies the object has been created correctly.  This function should only be called after all previous validation has occurred. An example of a scenario where this may be necessary is when some fields are required as groups, meaning, field `a` is only required if field `b` exists.  Maybe these situations could be handled by creating `required groups`, but this may not cover all cases.  If it doesn't then passing a callback function will cover all cases and would not require the extra code to support `required groups`.
 
 ### Dub Package Files Example
 
