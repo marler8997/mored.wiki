@@ -223,6 +223,17 @@ ODL is similar to JSON as it really is just a variation of it. Here are the diff
           "Jimmy" 32 ["Paddy" "Sparky"];
 ```
 
+###### ODL advanatages over JSON
+
+1. Represents the same data with less characters
+2. Supports comments
+3. Easier to write (easier to read is probably more of an opinion)
+
+###### JSON advantages of ODL
+
+1. Already in use, and highly supported
+
+
 ### ODL Compared with XML
 
 _fill in section later_
@@ -266,6 +277,21 @@ name   ::= any_non_whitespace_or_control_character+ |
 
 control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' | '"' | "'" | '\' | '#' | '/' | '*'
 ```	
+
+##### object
+![Object Grammar Rule](http://marler8997.github.io/images/object.png)
+##### list
+![Object Grammar Rule](http://marler8997.github.io/images/list.png)
+##### table
+![Object Grammar Rule](http://marler8997.github.io/images/table.png)
+##### value
+![Object Grammar Rule](http://marler8997.github.io/images/value.png)
+##### name
+![Object Grammar Rule](http://marler8997.github.io/images/name.png)
+##### control_character
+![Object Grammar Rule](http://marler8997.github.io/images/control_character.png)
+
+
 
 ### Corner Cases and Odd Rules
 
