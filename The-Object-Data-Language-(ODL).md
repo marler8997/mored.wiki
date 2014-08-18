@@ -1,8 +1,46 @@
 A language for representing objects which are groups of name/value pairs. Designed to be concise and easy to read/write by humans and machines.
 
-### Quick Introduction
+### Examples
 
-Since this language is designed to represent objects let's define a simple object.
+Let's start with an example (taken from http://json.org/example)
+```apacheconf
+# Supports comments
+menu {
+    id "file",
+    value "File",
+    popup {
+        menuitem [
+            {value "New",   onclick "CreateNewDoc()"}
+            {value "Open",  onclick "OpenDoc()"}
+            {value "Close", onlick "CloseDov()"}
+        ]
+    }
+}
+```
+ODL looks like JSON or SDL.  The first thing you may notice is ODL doesn't have as many delimiters, but we're just getting started.  ODL only requires delimiters where it will make the data ambiguous.  This means it requires delimiters around "objects" and "lists" but not to separate their fields/values.  So the commas in the previous example can actually be omitted.  Let's look at the exact same data written a little more concisely:
+```apacheconf
+# The exact same data
+menu file File {
+    popup {
+        menuitem [
+            New CreateNewDoc();
+            Open OpenDoc();
+            Close CloseDoc();
+        ]
+    }
+}
+```
+
+Initially this data may look like it would be hard for a machine to understand but ODL is able to easily parse and understand this.  You may also think that ODL is whitespace sensitive, that it must be using newlines or tabs to delimit fields but it doesn't, the exact same data can be written like this:
+```apacheconf
+menu file File {popup{menuitem[New CreateNewDoc();Open OpenDoc();Close CloseDoc();]}}
+```
+
+Let's look at ODL a little more closely to figure out how it accomplishes this.
+
+### Quick Tutorial
+
+ODL is designed to represent objects (name-value pairs) and lists which are sequences of values, objects, or other lists. For this tutorial let's define a simple object to represent in our ODL.
 
 ```D
 struct Person {
@@ -148,7 +186,8 @@ Characters | Description
 -----------|----------------------------------
 {  and }   | Used to delimit an object's "named fields"
 [  and ]   | Used to delimit a list
-;          | Used to optionally mark the end of an object without a curly braces section
+;          | Used to mark the end of an object without a curly braces section
+,          | Used to optionally separate object fields or list elements
 "  and '   | Used to denote double-quoted and single-quoted strings
 \          | Used for escape sequences inside double quoted strings
 #  and //  | Single line comments
