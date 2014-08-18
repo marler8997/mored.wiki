@@ -31,7 +31,7 @@ menu file File {
 }
 ```
 
-Initially this data may look like it would be hard for a machine to understand but ODL is able to easily parse and understand this.  You may also think that ODL is whitespace sensitive, that it must be using newlines or tabs to delimit fields but it doesn't, the exact same data can be written like this:
+Initially this data may look like it would be hard for a machine to understand but ODL is able to easily parse and understand this.  ODL is also "whitespace insensitive" so the same data can also be written as:
 ```apacheconf
 menu file File {popup{menuitem[New CreateNewDoc();Open OpenDoc();Close CloseDoc();]}}
 ```
