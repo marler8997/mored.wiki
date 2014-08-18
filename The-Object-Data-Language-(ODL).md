@@ -268,13 +268,15 @@ Supports single-quoted and double-quoted strings.  You can put quotes around any
 Note: This format is NOT whitespace sensitive, even to newlines.
 
 ```
-object ::= value* ( ';' | '{' ( name value (','? name value)* )? '}')
+object ::= simple_value* ( ';' | '{' ( name value(','? name value)* )? '}')
 
-list   ::= '[' (value ( ','? value)*)? ']'
+list   ::= '[' (value( ','? value)*)? ']'
 
 table  ::= '<' (name(','? name)*)? '>' list
 
-value  ::= object | list | table | name
+simple_value ::= list | table | name
+
+value ::= simple_value | object
 
 name   ::= any_non_whitespace_or_control_character+ |
           '"' ( ( any_char_except_quote_or_backslash )* |
@@ -290,6 +292,8 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 ![Object Grammar Rule](http://marler8997.github.io/images/list.png)
 ##### table
 ![Object Grammar Rule](http://marler8997.github.io/images/table.png)
+##### simple_value
+![Object Grammar Rule](http://marler8997.github.io/images/simple_value.png)
 ##### value
 ![Object Grammar Rule](http://marler8997.github.io/images/value.png)
 ##### name
