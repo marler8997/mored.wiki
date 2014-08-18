@@ -1,4 +1,4 @@
-A language for representing object data (groups of name/value pairs). Designed to be concise and easy to read/write by humans and machines.
+A language for representing objects (groups of name/value pairs) and lists. Designed to be concise and easy to read/write by humans and machines.
 
 ### Examples
 
@@ -20,7 +20,8 @@ menu {
 ODL looks like JSON or SDL (See the comparison sections for differences).  One thing you may notice is ODL doesn't have as many delimiters, but we're just getting started.  ODL only requires delimiters where it will make the data ambiguous.  This means it requires delimiters around "objects" and "lists" but not to separate their fields/values.  So the commas in the previous example can actually be omitted.  Let's look at the exact same data written a little more concisely:
 ```apacheconf
 # The exact same data
-menu file File {
+menu file {
+    value File
     popup {
         menuitem [
             New CreateNewDoc();
@@ -30,13 +31,15 @@ menu file File {
     }
 }
 ```
+The first thing you'll notice is that the `id file` field now appears before the open curly brace with it's name `id` omitted.  Sometimes objects have special fields that don't need to be tagged with a name so ODL supports moving these fields outside the curly brace name/value section.  ODL also supports non-quoted strings so this second example has removed all the quotes to demonstrate this.  The next change was all the objects inside the `menuitem` list have moved all of their fields out of the name/value section and replaced the section with semi-colons.
 
-Initially this data may look like it would be hard for a machine to understand but ODL is able to easily parse and understand this.  ODL is also "whitespace insensitive" so the same data can also be written as:
+Note that when an object is written with some of its fields moved out of the name/value section and their names omitted, it can be harder for a human to interpret the data.  If the ODL is meant to be maintained by humans (not just as a data format for machine serialization) then many times it makes sense to be a little more verbose for the sake of maintainability. ODL leaves this decision up to the developer but it is recommended that the developer take this into consideration.
+
+ODL is also "whitespace insensitive" so the same data can also be written as:
 ```apacheconf
-menu file File {popup{menuitem[New CreateNewDoc();Open OpenDoc();Close CloseDoc();]}}
+menu file{value File popup{menuitem[New CreateNewDoc();Open OpenDoc();Close CloseDoc();]}}
 ```
 
-Let's look at ODL a little more closely to figure out how it accomplishes this.
 
 ### Quick Tutorial
 
