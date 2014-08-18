@@ -17,7 +17,7 @@ menu {
     }
 }
 ```
-ODL looks like JSON or SDL.  The first thing you may notice is ODL doesn't have as many delimiters, but we're just getting started.  ODL only requires delimiters where it will make the data ambiguous.  This means it requires delimiters around "objects" and "lists" but not to separate their fields/values.  So the commas in the previous example can actually be omitted.  Let's look at the exact same data written a little more concisely:
+ODL looks like JSON or SDL (See the comparison sections for the differences).  One thing you may notice is ODL doesn't have as many delimiters, but we're just getting started.  ODL only requires delimiters where it will make the data ambiguous.  This means it requires delimiters around "objects" and "lists" but not to separate their fields/values.  So the commas in the previous example can actually be omitted.  Let's look at the exact same data written a little more concisely:
 ```apacheconf
 # The exact same data
 menu file File {
@@ -175,10 +175,44 @@ ODL tries not to do too much.  Instead of embedding application specific informa
 
 As of right now ODL does not support types.  This may change in the future but only for complex types.  The reason for this is so that if different organizations would like to share ODL files that contain complex literals such as date times, then instead of them having to agree upon a common format, they can use an already existing format.  However, maybe it would be better if ODL stayed out of trying to define common types and just left it up to the application and organizations to choose an already existing format.  I'll have to think about this and maybe add some common types later.
 
-### Comparison with other formats
+### ODL Compared with Json
 
-Compare with XML, JSON, SDL, etc.
+ODL is very simliar to JSON.  One could argue that ODL is JSON with a set of extensions or extra features. Here are the differences
 
+* The name on an object's name/value pair needs no quotes (but could be inserted if desired), and the 'colon' after the name is omitted.
+````
+    JSON: { "name": <value> }
+	ODL:  { name <value> }
+````
+* The commas between elements of a list may be omitted
+````
+    JSON: [1,2,3,4]
+	ODL:  [1 2 3 4]
+````
+* A file does not have to represent a single object, but can represent a list of objects and the root level braces/brackets are optional
+````
+    // A file representing one object
+    JSON: { <name-value-pairs> }
+	ODL:  <name-value-pairs>
+	
+    // A file with multiple objects
+	JSON: { objects : [ { <name-value-pairs> }, { <name-value-pairs> } ] }
+	ODL:  { <name-value-pairs> } { <name-value-pairs> }
+````
+* Depending on the object, some of it's name/value pairs can optionally be moved to outside of the "curly-brace" section.
+````
+    JSON: { name: "Jimmy", age: 32, namesOfPets: [ "Paddy", "Sparky" ] }
+	ODL:  "Jimmy" 32 { namesOfPets ["Paddy" "Sparky"] }  // OR (even more concise)
+	      "Jimmy" 32 ["Paddy" "Sparky"];
+````
+
+### ODL Compared with XML
+
+_fill in section later_
+
+### ODL Compared with SDL
+
+_fill in section later_
 
 ### Control Characters
 
@@ -288,7 +322,6 @@ dependencies [
     other-package >=1.0.0;
 	another       ~master
 ]
-dependency vibe-d { version >=0.7.13}
 
 configuration "console" {
 	targetType executable
@@ -311,4 +344,3 @@ Note: in the parser implementation, to check if a field has already appeared use
      object will have a compile-time mapping to a bit that can be set in this field.
 	 Note that this can be used to tell when a new object is started but also can be
 	 used to find fields that shouldn't be duplicated.
-
