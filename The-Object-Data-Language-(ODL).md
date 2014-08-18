@@ -177,27 +177,36 @@ As of right now ODL does not support types.  This may change in the future but o
 
 ### ODL Compared with Json
 
-ODL is very simliar to JSON.  One could argue that ODL is JSON with a set of extensions or extra features. Here are the differences
+ODL is similar to JSON as it really is just a variation of it. Here are the differences
 
+* ODL supports comments.
+```
+    JSON: <no support for comments>
+    ODL: # A comment
+         // Another comment
+         /* A multiline
+             comment
+         */
+```
 * The name on an object's name/value pair needs no quotes (but could be inserted if desired), and the 'colon' after the name is omitted.
-````
+```
     JSON: { "name": <value> }
     ODL:  { name <value> }
-````
-* ODL supportes non-quoted strings
-````
+```
+* ODL supportes non-quoted strings.
+```
     JSON: { "name": "Luke" }
     ODL:  { name Luke }
-````
-* The commas between elements of a list or name/value pairs of an object may be omitted
-````
+```
+* The commas between elements of a list or name/value pairs of an object may be omitted.
+```
     JSON: [1,2,3,4]
     ODL:  [1 2 3 4]
     JSON: {number:1234, string:"hello world"}
     ODL:  {number 1234 string "hello world"}
-````
-* A file does not have to represent a single object, but can represent a list of objects and the root level braces/brackets are optional
-````
+```
+* A file does not have to represent a single object, but can represent a list of objects and the root level braces/brackets are optional.
+```
     // A file representing one object
     JSON: { <name-value-pairs> }
     ODL:  <name-value-pairs>
@@ -205,14 +214,14 @@ ODL is very simliar to JSON.  One could argue that ODL is JSON with a set of ext
     // A file with multiple objects
     JSON: { objects : [ { <name-value-pairs> }, { <name-value-pairs> } ] }
     ODL:  { <name-value-pairs> } { <name-value-pairs> }
-````
+```
 * Depending on the object, some of it's name/value pairs can optionally be moved to outside of the "curly-brace" section.
-````
+```
     JSON: { name: "Jimmy", age: 32, namesOfPets: [ "Paddy", "Sparky" ] }
     ODL:  "Jimmy" 32 { namesOfPets ["Paddy" "Sparky"] }
           // or even more concise
           "Jimmy" 32 ["Paddy" "Sparky"];
-````
+```
 
 ### ODL Compared with XML
 
@@ -243,19 +252,19 @@ Supports single-quoted and double-quoted strings.  You can put quotes around any
 ### Grammar (in process)
 Note: This format is NOT whitespace sensitive, even to newlines.
 
-```D
-    object-data-file    = named-fields
+```
+object ::= value* ( ';' | '{' ( name value (','? name value)* )? '}')
 
-	named-fields        =
-	                    = named-fields name value
+list   ::= '[' (value ( ','? value)*)? ']'
 
-	value               = name
-	                    = '[' values* ']'
-	                    = '[' object-data* ']'
+table  ::= '<' (name(','? name)*)? '>' list
 
-	object              = values+
-	                    = values* ';'
-						= values* '{' named-fields '}'
+value  ::= object | list | table | name
+
+name   ::= any_non_whitespace_or_control_character+ |
+          '"' ( ( any_char_except_quote_or_backslash )* | '\' (["\/bfnrt]|u FourHexDigits) ) '"'
+
+control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' | '"' | "'" | '\' | '#' | '/' | '*'
 ```	
 
 ### Corner Cases and Odd Rules
