@@ -1,4 +1,4 @@
-A language for representing objects which are groups of name/value pairs. Designed to be concise and easy to read/write by humans and machines.
+A language for representing object data (groups of name/value pairs). Designed to be concise and easy to read/write by humans and machines.
 
 ### Examples
 
