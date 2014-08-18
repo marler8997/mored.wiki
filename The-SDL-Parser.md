@@ -24,7 +24,18 @@ Note: If the developer needs fine grained control over some parts of the SDL and
 
 The Reflection Parser Model
 ---
-_fill in this section later_
+```D
+import more.sdl;
+import more.sdlreflection;
+
+struct MyObject {
+    ...
+}
+
+void parseMyObject(ref MyObject myObject, char[] sdl) {
+    parseSdlInto(myObject, sdl);
+}
+```
 
 The StAX Parser Mode
 ---
