@@ -150,7 +150,16 @@ Note: Even if a parameter has the `NoName(n)` attribute, it can still appear as 
 
 ### Lists
 
-Talk about the `SingularName` annotation and being able to add to a list-field using single objects instead of specifying them in a list delimited by '[' and ']'.
+When inside an object's name/value section, a list field of that object can either be represented using square brackets `[` and `]`, or you can annotate the list field with a `SingularName`.  Let's annotate the `children` field of the previously defined `Person` object with `@SingularName("child")`.  Then the following would be valid:
+```D
+name "Queen Elizabeth II"
+birthYear 1926
+child "Princess Anne" 1950;
+child "Prince Andrew" 1960 {
+    child "Princess Eugenie of York" 1990;
+    child "Princess Beatrice of York" 1988;
+}
+```
 
 ### Dictionary/Hash Map/Associative Array or whatever you call it
 
