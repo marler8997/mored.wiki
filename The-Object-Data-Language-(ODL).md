@@ -17,7 +17,7 @@ menu {
     }
 }
 ```
-ODL looks like JSON or SDL (See the comparison sections for the differences).  One thing you may notice is ODL doesn't have as many delimiters, but we're just getting started.  ODL only requires delimiters where it will make the data ambiguous.  This means it requires delimiters around "objects" and "lists" but not to separate their fields/values.  So the commas in the previous example can actually be omitted.  Let's look at the exact same data written a little more concisely:
+ODL looks like JSON or SDL (See the comparison sections for differences).  One thing you may notice is ODL doesn't have as many delimiters, but we're just getting started.  ODL only requires delimiters where it will make the data ambiguous.  This means it requires delimiters around "objects" and "lists" but not to separate their fields/values.  So the commas in the previous example can actually be omitted.  Let's look at the exact same data written a little more concisely:
 ```apacheconf
 # The exact same data
 menu file File {
@@ -184,6 +184,11 @@ ODL is very simliar to JSON.  One could argue that ODL is JSON with a set of ext
     JSON: { "name": <value> }
 	ODL:  { name <value> }
 ````
+* ODL supportes non-quoted strings
+````
+    JSON: { "name": "Luke" }
+	ODL:  { name Luke }
+````
 * The commas between elements of a list may be omitted
 ````
     JSON: [1,2,3,4]
@@ -202,8 +207,9 @@ ODL is very simliar to JSON.  One could argue that ODL is JSON with a set of ext
 * Depending on the object, some of it's name/value pairs can optionally be moved to outside of the "curly-brace" section.
 ````
     JSON: { name: "Jimmy", age: 32, namesOfPets: [ "Paddy", "Sparky" ] }
-	ODL:  "Jimmy" 32 { namesOfPets ["Paddy" "Sparky"] }  // OR (even more concise)
-	      "Jimmy" 32 ["Paddy" "Sparky"];
+    ODL:  "Jimmy" 32 { namesOfPets ["Paddy" "Sparky"] }
+          // or even more concise
+          "Jimmy" 32 ["Paddy" "Sparky"];
 ````
 
 ### ODL Compared with XML
