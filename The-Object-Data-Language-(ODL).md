@@ -263,7 +263,7 @@ Supports single-quoted and double-quoted strings.  You can put quotes around any
 
 
 
-### Grammar (in process)
+### Grammar
 Note: This format is NOT whitespace sensitive, even to newlines.
 
 ```
@@ -276,9 +276,11 @@ table  ::= '<' (name(','? name)*)? '>' list
 value  ::= object | list | table | name
 
 name   ::= any_non_whitespace_or_control_character+ |
-          '"' ( ( any_char_except_quote_or_backslash )* | '\' (["\/bfnrt]|u FourHexDigits) ) '"'
+          '"' ( ( any_char_except_quote_or_backslash )* |
+                  '\' (["\/bfnrt]|u FourHexDigits) ) '"'
 
-control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' | '"' | "'" | '\' | '#' | '/' | '*'
+control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
+                      '"' | "'" | '\' | '#' | '/' | '*'
 ```	
 
 ##### object
