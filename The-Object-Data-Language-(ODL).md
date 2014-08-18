@@ -180,7 +180,7 @@ As of right now ODL does not support types.  This may change in the future but o
 
 ### ODL Compared with Json
 
-ODL is similar to JSON as it really is just a variation of it. Here are the differences
+ODL and JSON are both used to represent objects/lists.  ODL just uses a different syntax. Here are the differences
 
 * ODL supports comments.
 ```
