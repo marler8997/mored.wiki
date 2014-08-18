@@ -231,6 +231,7 @@ ODL and JSON are both used to represent objects/lists.  ODL just uses a differen
 1. Represents the same data with less characters
 2. Supports comments
 3. Easier to write (easier to read is probably more of an opinion)
+4. No problems with the last comma in an object or list
 
 ###### JSON advantages of ODL
 
