@@ -1,0 +1,274 @@
+ASON is an extension of [JSON](http://json.org). Both formats are used to represent objects (groups of name/value pairs) and lists.  Both are also designed to be concise and easy to read/write by humans and machines.
+
+ASON is a superset of JSON so every JSON file is also a valid ASON file.  Here's the extra features that ASON supports:
+
+1. Comments (uses `#` and `//` for single line comments, and `/*` `*/` for multi-line comments)
+2. Non-Quoted strings
+3. Optional colon/comma delimiters
+4. An ASON file can be an object or a list
+5. A root level ASON object can omit it's braces, and a root level ASON list can omit it's square brackets
+6. Single quoted strings
+7. Nameless Object Fields (explained later)
+8. Singular Name Elements (explained later)
+9. Tables (a concise way for representing a list of objects)
+
+### ASON advanatages over JSON
+
+1. Represents the same data with less characters
+2. Supports comments
+3. Easier to write (easier to read is probably more of an opinion)
+4. No problems with the last comma in an object or list
+
+### Examples
+
+Let's start with an example taken from [http://json.org/example](http://json.org/example):
+```json
+{"menu": {
+  "id": "file",
+  "value": "File",
+  "popup": {
+    "menuitem": [
+      {"value": "New", "onclick": "CreateNewDoc()"},
+      {"value": "Open", "onclick": "OpenDoc()"},
+      {"value": "Close", "onclick": "CloseDoc()"}
+    ]
+  }
+}}
+```
+This JSON data is also valid ASON.  Let's use extra features 1 through 5 (see above) to make this data a little more concise:
+```apacheconf
+menu {
+  id file
+  value File
+  popup {
+    menuitem [
+      {value New, onclick CreateNewDoc()}
+      {value Open, onclick OpenDoc()}
+      {value Close, onclick CloseDoc()}
+      // {value Refresh, onlick RefreshDoc()} might add later
+    ]
+  }
+}
+```
+ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  This allows ASON to maintain its insensitivity to whitespace.  Also note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
+
+#### Nameless Object Fields
+
+In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name.
+
+> Warning: It is ok to make any amount of fields nameless, but when the ASON is meant to be read/maintained by humans, take special care when deciding if a field is special enough to be written as nameless.  Nameless fields can be harder for a human to interpret.  If the ASON you are writing is meant to be maintained by humans then many times it makes sense to be a little more verbose for the sake of maintainability. However, ASON leaves this decision up to the developer to determine for their own application.
+
+For the sake of demostration, let's take this concept to the extreme.  Let's rewrite the previous example assuming that every object field is special enough to become a nameless field.
+```apacheconf
+menu file File {
+  popup [
+    New CreateNewDoc() {}
+    Open OpenDoc() {}
+    Close CloseDoc() {}
+  ]{}
+}
+```
+Notice that the `popup` field isn't nameless.  ASON has decided to disallow child objects from becoming nameless to prevent ambiguity of the first open brace.  If a child object was nameless, the open brace could belong to the object or its child.
+
+This example looks much different than the original JSON, however, remember that this is an extreme example.  If this was a real data structure it probably wouldn't make sense to write any of the fields as nameless, especially the `menuitem` field as you get a very weird empty curly-brace at the end of the list.  However if this data was going over the wire then it could be used to help compress the data, especially if there was a long list of these objects.  Also remember that ASON is whitespace insensitive so the data could be rewritten in its smallest form as:
+```apacheconf
+menu file File{popup[New CreateNewDoc(){}Open OpenDoc(){}Close CloseDoc(){}]{}}
+```
+#### Quoted Strings
+
+Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Any character can go inside a double-quoted string except an unescaped double quote.  Double-quoted strings also supports regular JSON escape sequences. Any character can go inside a single-quoted string except a single-quote.  To put a single-quote inside a single-quoted string use two-consecutive single-quotes.
+
+#### Singular Name Elements
+
+When inside an object's name/value section, a list field of that object can either be represented using square brackets `[` and `]`, or you can list each element separately using the `SingularName` of that list.  Let's use the following object to see an example:
+```D
+object Person {
+    string name;
+    int age;
+    @SingularName("child")
+    Person[] children;
+}
+```
+Then the same data could be written in the following ways:
+```D
+name "Queen Elizabeth II"
+birthYear 1926
+children [
+    "Princess Anne" 1950 {}
+    "Prince Andrew" 1960 {
+        children [
+            "Princess Eugenie of York" 1990 { }
+            "Princess Beatrice of York" 1988 { }
+        ]
+    }
+]
+```
+or using the SingularName:
+```D
+name "Queen Elizabeth II"
+birthYear 1926
+child "Princess Anne" 1950 { }
+child "Prince Andrew" 1960 {
+    child "Princess Eugenie of York" 1990 { }
+    child "Princess Beatrice of York" 1988 { }
+}
+```
+#### Tables
+
+When representing an array of objects it can be cumbersome to rewrite the field names over and over.  You could use nameless fields for this but it can be hard to remember the order of all the fields.  Instead you could use a table. Here's an example:
+```D
+// List of objects
+[
+{FirstName:"Jim"   ,LastName:"White" ,Occupation:"Banker" ,Age:28},
+{FirstName:"Lisa"  ,LastName:"Miller",Occupation:"Cashier",Age:42},
+{FirstName:"Bob"   ,LastName:"Jones" ,Occupation:"Manager",Age:35},
+{FirstName:"Ashley",LastName:"Brown" ,Occupation:"Teacher",Age:32}
+]
+// Rewritten using the table syntax
+<FirstName LastName Occupation Age> [
+ "Jim"     "White"  "Banker"   28
+ "Lisa"    "Miller" "Cashier"  42
+ "Bob"     "Jones"  "Manager"  35
+ "Ashley"  "Brown"  "Teacher"  32
+]
+```
+### Dictionary/Hash Map/Associative Array or whatever you call it
+
+For the sake of brevity we'll call this data structure a "map".
+A map uses the same syntax as an object.
+
+```D
+// Key type is string, Value type is string
+{
+  apple fruit
+  orange fruit
+  celery veggie
+}
+// Key type is number, Value type is string
+{
+  0 TheFirst
+  1 Second
+  100 TheLast
+}
+```
+
+### What ASON doesn't do
+
+As of right now ASON does not support special types.  This may change in the future but only for complex types.  The reason for this is so that if different organizations would like to share ASON files that contain complex literals such as date times, then instead of them having to agree upon a common format, they can use an already existing format.  However, maybe it would be better if ASON didn't try to define its own common types and just left it up to the application and organizations to choose an already existing format.  I'll have to think about this.
+
+### Control Characters
+
+Characters | Description
+-----------|----------------------------------
+{  and }   | Used to delimit an object's "named fields"
+[  and ]   | Used to delimit a list
+;          | Used to mark the end of an object without a curly braces section
+,          | Used to optionally separate object fields or list elements
+"  and '   | Used to denote double-quoted and single-quoted strings
+\          | Used for escape sequences inside double quoted strings
+#  and //  | Single line comments
+/* and */  | Multiline comments
+< and >    | Used for tables
+=          | Not currently used but is reserved as a control character anyway
+
+### Grammar
+Note: This format is NOT whitespace sensitive, even to newlines.
+
+```
+object ::= (simple_value(','?simple_value)*)? '{' ( name ':'? value(','? name ':'? value)* )? '}'
+
+list   ::= '[' (value( ','? value)*)? ']'
+
+table  ::= '<' (name(','? name)*)? '>' list
+
+simple_value ::= list | table | name
+
+value ::= simple_value | object
+
+name   ::= any_non_whitespace_or_control_character+ |
+           "'" ( any_char_except_single_quote_or_backslash | '\' ['\] )* "'" |
+          '"' ( ( any_char_except_quote_or_backslash )* |
+                  '\' (["\/bfnrt]|u FourHexDigits) ) '"'
+
+control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
+                      '"' | "'" | '\' | '#' | '/' | '*'
+```	
+
+##### object
+![Object Grammar Rule](http://marler8997.github.io/images/object.png)
+##### list
+![Object Grammar Rule](http://marler8997.github.io/images/list.png)
+##### table
+![Object Grammar Rule](http://marler8997.github.io/images/table.png)
+##### simple_value
+![Object Grammar Rule](http://marler8997.github.io/images/simple_value.png)
+##### value
+![Object Grammar Rule](http://marler8997.github.io/images/value.png)
+##### name
+![Object Grammar Rule](http://marler8997.github.io/images/name.png)
+##### control_character
+![Object Grammar Rule](http://marler8997.github.io/images/control_character.png)
+
+
+
+### Corner Cases and Odd Rules
+
+If an object has another object as a field (not a list of objects), then that field cannot be a `NoName` field.  This is to prevent ambiguity from knowing if the open curly brace is the start of the `NoName` field's "named fields" or the object's own "named fields".
+
+### Ideas
+
+###### XML-Like tags for large objects
+Maybe support `XML-like` tags so people can delimit large objects.  For example in Apache the virtual hosts could be an array of objects inside the big configuration object.  In those cases a big delimiter would make sense.
+```D
+<VirtualHost>
+    ...
+</VirtualHost>
+```
+
+###### Tabular Data (Lists of Objects)
+Many times a user wants to represent a list of objects, or tabular data.  When this list is long, it seems like a waste to need to rewrite the same field names over and over.  ASON should support writing the field name order once and then allow the data to just list the field values in the same order.  This would look like writing a table's column header's once and then filling in the rows below.  I'll need to come up with a syntax for this. Here's some ideas:
+```D
+// Syntax 1
+myobjects <name age> ["Jim" 32 "Jamie" 24]
+// Syntax 2
+myobjects <name age> "Jim" 32 "Jamie" 24;
+```
+
+###### Use `validateObject` callback in parser implementation.
+There may be objects where the fields are not simply optional or required. For the more complex cases it may be best to provide a way for the application to pass a callback function that verifies the object has been created correctly.  This function should only be called after all previous validation has occurred. An example of a scenario where this may be necessary is when some fields are required as groups, meaning, field `a` is only required if field `b` exists.  Maybe these situations could be handled by creating `required groups`, but this may not cover all cases.  If it doesn't then passing a callback function will cover all cases and would not require the extra code to support `required groups`.
+
+### Dub Package File Example
+```D
+name "my-package"
+description "A package for demonstration purposes"
+
+dependency "vibe-d"       {version ">=0.7.13"}
+dependency "sub-package"  {version "~master" path "./sub-package"}
+
+// command line version
+configuration "console" {
+    targetType "executable"
+    versions ["ConsoleApp"]
+    lib-windows ["gdi32" "user32"]
+}
+
+// Win32 based GUI version
+configuration "gui" {
+    targetType "executable"
+    versions ["UseWinMain"]
+    lib-windows ["gdi32" "user32"]    
+}
+```
+
+### Notes to Self
+
+Note: in the parser implementation, to check if a field has already appeared use this technique.
+  1. Find out the maximum number of fields in any object.
+  2. Create a bitfield that can hold that number of bits.  This should be
+     allocated on the stack and a reference to it should be passed to the other
+	 functions...or the other functions should be nested functions that have access
+	 to this bitfield.
+  3. Every time a new object is started this bitfield is cleared.  Every field in every
+     object will have a compile-time mapping to a bit that can be set in this field.
+	 Note that this can be used to tell when a new object is started but also can be
+	 used to find fields that shouldn't be duplicated.
