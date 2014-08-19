@@ -175,7 +175,12 @@ Characters | Description
 Note: This format is NOT whitespace sensitive, even to newlines.
 
 ```
-object ::= (simple_value(','?simple_value)*)? '{' ( name ':'? value(','? name ':'? value)* )? '}'
+ason ::= '{'? name_values '}'? | '['? (value(','?value)*) ']'?
+
+object ::= (simple_value(','?simple_value)*)? '{' name_values '}'
+
+name_values ::= ( name ':'? value(','? name ':'? value)* )?
+
 
 list   ::= '[' (value( ','? value)*)? ']'
 
@@ -187,7 +192,7 @@ value ::= simple_value | object
 
 name   ::= any_non_whitespace_or_control_character+ |
            "'" ( any_char_except_single_quote_or_backslash |
-                 '\' ['\] )* "'" |
+		         '\' ['\] )* "'" |
           '"' ( ( any_char_except_quote_or_backslash )* |
                   '\' (["\/bfnrt]|u FourHexDigits) ) '"'
 
@@ -195,8 +200,12 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
                       '"' | "'" | '\' | '#' | '/' | '*'
 ```	
 
+##### ason
+![Object Grammar Rule](http://marler8997.github.io/images/ason.png)
 ##### object
 ![Object Grammar Rule](http://marler8997.github.io/images/object.png)
+##### name_values
+![Object Grammar Rule](http://marler8997.github.io/images/name_values.png)
 ##### list
 ![Object Grammar Rule](http://marler8997.github.io/images/list.png)
 ##### table
