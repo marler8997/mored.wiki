@@ -186,7 +186,8 @@ simple_value ::= list | table | name
 value ::= simple_value | object
 
 name   ::= any_non_whitespace_or_control_character+ |
-           "'" ( any_char_except_single_quote_or_backslash | '\' ['\] )* "'" |
+           "'" ( any_char_except_single_quote_or_backslash |
+                 '\' ['\] )* "'" |
           '"' ( ( any_char_except_quote_or_backslash )* |
                   '\' (["\/bfnrt]|u FourHexDigits) ) '"'
 
