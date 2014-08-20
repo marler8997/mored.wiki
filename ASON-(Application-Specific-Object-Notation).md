@@ -1,6 +1,6 @@
 ASON is an extension of [JSON](http://json.org). Both formats are used to represent objects (groups of name/value pairs) and lists.  Both are also designed to be concise and easy to read/write by humans and machines.
 
-ASON is a superset of JSON so every JSON file is also a valid ASON file.  Here's the extra features that ASON supports:
+ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON supports the following extra features:
 
 1. Comments (single-line comments: `#` and `//`, multi-line comments:`/*` `*/`)
 2. Non-Quoted strings
@@ -42,15 +42,15 @@ menu {
   value File
   popup {
     menuitem [
-      {value New, onclick CreateNewDoc()}
-      {value Open, onclick OpenDoc()}
-      {value Close, onclick CloseDoc()}
-      // {value Refresh, onlick RefreshDoc()} might add later
+      {value New, onclick "CreateNewDoc()"}
+      {value Open, onclick "OpenDoc()"}
+      {value Close, onclick "CloseDoc()"}
+      // {value Refresh, onlick "RefreshDoc()"} might add later
     ]
   }
 }
 ```
-ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  This allows ASON to maintain its insensitivity to whitespace.  Also note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
+ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  This allows ASON to maintain its insensitivity to whitespace.  Also, note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
 
 #### Nameless Object Fields
 
@@ -62,25 +62,25 @@ For the sake of demostration, let's take this concept to the extreme.  Let's rew
 ```apacheconf
 menu file File {
   popup [
-    New CreateNewDoc() {}
-    Open OpenDoc() {}
-    Close CloseDoc() {}
+    New "CreateNewDoc()" {}
+    Open "OpenDoc()" {}
+    Close "CloseDoc()" {}
   ]{}
 }
 ```
-Notice that the `popup` field isn't nameless.  ASON has decided to disallow child objects from becoming nameless to prevent ambiguity of the first open brace.  If a child object was nameless, the open brace could belong to the object or its child.
+Notice that the `popup` field isn't nameless.  ASON disallows child objects from becoming nameless to prevent ambiguity of the first open brace.  If a child object was nameless, the open brace could belong to the object or its child.
 
-This example looks much different than the original JSON, however, remember that this is an extreme example.  If this was a real data structure it probably wouldn't make sense to write any of the fields as nameless, especially the `menuitem` field as you get a very weird empty curly-brace at the end of the list.  However if this data was going over the wire then it could be used to help compress the data, especially if there was a long list of these objects.  Also remember that ASON is whitespace insensitive so the data could be rewritten in its smallest form as:
+This example looks much different than the original JSON, however, remember that this is an extreme example.  If this was a real data structure, it likely wouldn't make sense to write any of the fields as nameless. This also results in an awkward empty curly-brace at the end of the list.  However, if this data was going over the wire then this technique could be used to help compress the data, especially if there was a long list of these objects (Or a table could be used, see below).  Additionally, since ASON is whitespace insensitive, the data in its smallest form would be:
 ```apacheconf
 menu file File{popup[New CreateNewDoc(){}Open OpenDoc(){}Close CloseDoc(){}]{}}
 ```
 #### Quoted Strings
 
-Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Any character can go inside a double-quoted string except an unescaped double quote.  Double-quoted strings also supports regular JSON escape sequences. Any character can go inside a single-quoted string except a single-quote.  To put a single-quote inside a single-quoted string use two-consecutive single-quotes.
+Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between then (including newlines) and 2 escape sequences: `\\` and `\'`.
 
 #### Singular Name Elements
 
-When inside an object's name/value section, a list field of that object can either be represented using square brackets `[` and `]`, or you can list each element separately using the `SingularName` of that list.  Let's use the following object to see an example:
+When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed separately using the `SingularName` of that list field.  Let's use the following object to see an example:
 ```D
 object Person {
     string name;
@@ -115,7 +115,7 @@ child "Prince Andrew" 1960 {
 ```
 #### Tables
 
-When representing an array of objects it can be cumbersome to rewrite the field names over and over.  You could use nameless fields for this but it can be hard to remember the order of all the fields.  Instead you could use a table. Here's an example:
+When representing an array of objects it can be cumbersome to rewrite the field names over and over.  Nameless fields could be used but can result in ASON that is hard to read.  Instead, a table could be used. Here's an example:
 ```D
 // List of objects
 [
@@ -154,7 +154,7 @@ A map uses the same syntax as an object.
 
 ### What ASON doesn't do
 
-As of right now ASON does not support special types.  This may change in the future but only for complex types.  The reason for this is so that if different organizations would like to share ASON files that contain complex literals such as date times, then instead of them having to agree upon a common format, they can use an already existing format.  However, maybe it would be better if ASON didn't try to define its own common types and just left it up to the application and organizations to choose an already existing format.  I'll have to think about this.
+As of right now, ASON does not support special types.  This may change in the future but only for complex types.  The reason for this is so that if different organizations would like to share ASON files that contain complex literals such as date times, then instead of them having to agree upon a common format, they can use an already existing format.  However, maybe it would be better if ASON didn't try to define its own common types and just left it up to the application and organizations to choose an already existing format.  I'll have to think about this.
 
 ### Control Characters
 
