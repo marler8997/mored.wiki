@@ -2,9 +2,9 @@ ASON is an extension of [JSON](http://json.org). Both formats are used to repres
 
 ASON is a superset of JSON so every JSON file is also a valid ASON file.  Here's the extra features that ASON supports:
 
-1. Comments (uses `#` and `//` for single line comments, and `/*` `*/` for multi-line comments)
+1. Comments (single-line comments: `#` and `//`, multi-line comments:`/*` `*/`)
 2. Non-Quoted strings
-3. Optional colon/comma delimiters (This feature is currently under scrutiny and may be removed)
+3. Optional colon/comma delimiters (Feature may be removed)
 4. An ASON file can be an object or a list
 5. A root level ASON object can omit it's braces, and a root level ASON list can omit it's square brackets
 6. Single quoted strings
