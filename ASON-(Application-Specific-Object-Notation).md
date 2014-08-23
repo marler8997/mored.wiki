@@ -3,14 +3,13 @@ ASON is an extension of [JSON](http://json.org). Both formats are used to repres
 ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON supports the following extra features:
 
 1. Comments (single-line comments: `#` and `//`, multi-line comments:`/*` `*/`)
-2. Non-Quoted strings
-3. Optional colon/comma delimiters (Feature may be removed)
+2. Non-Quoted strings and Single-quoted strings
+3. Optional colon/comma delimiters
 4. An ASON file can be an object or a list
 5. A root level ASON object can omit it's braces, and a root level ASON list can omit it's square brackets
-6. Single quoted strings
-7. Nameless Object Fields (explained later)
-8. Singular Name Elements (explained later)
-9. Tables (a concise way for representing a list of objects)
+6. Nameless Object Fields (explained later)
+7. Singular Name Elements (explained later)
+8. Tables (a concise way for representing a list of objects)
 
 ### ASON advanatages over JSON
 
@@ -21,7 +20,7 @@ ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON s
 
 ### Examples
 
-Let's start with an example taken from [http://json.org/example](http://json.org/example):
+Here's an example taken from [http://json.org/example](http://json.org/example):
 ```json
 {"menu": {
   "id": "file",
@@ -54,26 +53,43 @@ ASON only requires delimiters that prevent ambiguity.  It requires `{curly brace
 
 #### Nameless Object Fields
 
-In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name.
+In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name and become "nameless".  If an object writes all of it's nameless fields and the next token is not an open brace, then the object has omitted its curly brace section. Because of this, nameless fields are required by default, unless specified by the application. This is to prevent a user from forgetting to include the curly-brace section on an object that has not provided all it's nameless fields.
 
-> Warning: It is ok to make any amount of fields nameless, but when the ASON is meant to be read/maintained by humans, take special care when deciding if a field is special enough to be written as nameless.  Nameless fields can be harder for a human to interpret.  If the ASON you are writing is meant to be maintained by humans then many times it makes sense to be a little more verbose for the sake of maintainability. However, ASON leaves this decision up to the developer to determine for their own application.
+Note: It's ok to omit the curly-brace section of an object that is a child or a singular named object of another object because the next token must be a field name, but inside a list of objects, the curly brace could be the curly-brace section of the current object or the next object, need to figure out how to resolve this ambiguity.
 
-For the sake of demostration, let's take this concept to the extreme.  Let's rewrite the previous example assuming that every object field is special enough to become a nameless field.
+> Warning: Take special care when deciding if a field is special enough to be written as nameless.  In some cases Nameless fields are harder for a human to interpret.  If the ASON you are writing is meant to be maintained by humans then keep in mind that a little more verbosity is ok if it means the data is easier to understand. However, every case is unique so ASON leaves this decision up to the developer to determine for their own application.
+
+For the sake of demonstration, let's take this concept to the extreme.  Let's rewrite the previous example assuming that every object field is special enough to become a nameless field.
 ```apacheconf
 menu file File {
   popup [
-    New "CreateNewDoc()" {}
-    Open "OpenDoc()" {}
-    Close "CloseDoc()" {}
-  ]{}
+    New "CreateNewDoc()"
+    Open "OpenDoc()"
+    Close "CloseDoc()"
+  ]
 }
 ```
-Notice that the `popup` field isn't nameless.  ASON disallows child objects from becoming nameless to prevent ambiguity of the first open brace.  If a child object was nameless, the open brace could belong to the object or its child.
+Notice that the `popup` field isn't nameless.  This is because the popup field is itself an object, and ASON disallows child objects from becoming nameless to prevent ambiguity of the first open brace.  If a child object was nameless, the open brace could belong to the object or its child.
 
-This example looks much different than the original JSON, however, remember that this is an extreme example.  If this was a real data structure, it likely wouldn't make sense to write any of the fields as nameless. This also results in an awkward empty curly-brace at the end of the list.  However, if this data was going over the wire then this technique could be used to help compress the data, especially if there was a long list of these objects (Or a table could be used, see below).  Additionally, since ASON is whitespace insensitive, the data in its smallest form would be:
+This example looks much different than the original JSON, however, remember that this is an extreme example.  If this was a real data structure, it likely wouldn't make sense to write any of the fields as nameless. However, making all the fields nameless has compressed the data a fair amount, and does especially well with long list of objects (Or a table could be used, see below).  Additionally, since ASON is whitespace insensitive, the data in its smallest form would be:
 ```apacheconf
-menu file File{popup[New CreateNewDoc(){}Open OpenDoc(){}Close CloseDoc(){}]{}}
+menu file File{popup[New:CreateNewDoc(),Open:OpenDoc(),Close:CloseDoc]}
 ```
+
+The last thing to notice is that the `popup` object and the `menuitem` objects have all omited their curly braces completely.  This is OK when an object has included all of its nameless fields.  If an object wanted to omit any of its nameless fields and had no named fields, the nameless fields could be written in with default values, or an empty curly brace section could be included, i.e.
+```apacheconf
+name "Michael" "Jordan"  # All nameless fields included
+name "Jack" null         # Uses null to indicate to the
+                         # application it's last nameless
+                         # field is empty
+name "Jill" { }          # Omits the last nameless field
+                         # so it must have a curly brace section
+```
+
+Notice that the last example with the empty curly brace section looks a little awkward.  This is ok because in most cases, all nameless fields are also required fields.  Unless there's a very good reason, avoid non-required nameless fields at all costs.
+
+Note: When an application indicates to the parser that a field is nameless, it should become required.  The application must explicitly tell the parser if a nameless field is optional.
+
 #### Quoted Strings
 
 Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between then (including newlines) and 2 escape sequences: `\\` and `\'`.
