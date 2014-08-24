@@ -111,16 +111,25 @@ age 42
 occupation "Banker"
 child "Barbara" 19 "Student" // no need for the semi-colon because "Barbara"
                              // is not in a list and all her nameless fields
-                             // have been included
-child "Joe" 16 null          // "Joe" also doesn't need a semi-colon because he
-                             // used null to include all his nameless fields
-child "Sally";               // "Sally" needs a semi colon because she's missing
-                             // some of her nameless fields
+                             // have been included.
+child "Joe" 16 null          // "Joe" also doesn't need a semi-colon because
+                             // null still counts as a nameless field.
+child "Sally";               // "Sally" needs a semi-colon because she's
+                             // missing some nameless fields.
 children [
-    "Arthur" 24 "Fireman";   // Needs the semi-colon because "Arthur" is in a list
-    {name "Oliver"}          // Demonstrates that if "Arthur" did not include the semi
-                             // colon, then this curly brace would be the start of
-                             // "Arthur"'s curly-brace section instead of another child object
+    "Arthur" 24 "Fireman";   // Needs the semi-colon because "Arthur" is
+                             // inside a list.
+    {name "Oliver"}          // Demonstrates why list objects must have a
+                             // semi-colon. If "Arthur" did not have a
+                             // semi-colon, then this curly brace would be
+                             // the start of "Arthur"'s curly-brace section
+                             // instead of another child object.
+    "Edgar"                  // Doesn't require a semi-colon because it
+                             // is the last object in the list, but it is
+                             // still recommended to include it anyway for
+                             // consistency and in case the order is changed.
+                             // This optional semi-colon is more useful
+                             // for one-line object lists.
 ]
 ```
 
