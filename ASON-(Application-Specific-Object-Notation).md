@@ -3,7 +3,7 @@ ASON is an extension of [JSON](http://json.org). Both formats are used to repres
 ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON supports the following extra features:
 
 1. Comments (single-line comments: `#` and `//`, multi-line comments:`/*` `*/`)
-2. Non-Quoted strings and Single-quoted strings
+2. Non-Quoted strings and Single-Quoted strings
 3. Optional colon/comma delimiters
 4. An ASON file can be an object or a list
 5. A root level ASON object can omit it's braces, and a root level ASON list can omit it's square brackets
@@ -49,7 +49,7 @@ menu {
   }
 }
 ```
-ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  This allows ASON to maintain its insensitivity to whitespace.  Also, note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
+ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  Like JSON, ASON maintains an insensitivity to whitespace.  Also, note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
 
 #### Nameless Object Fields
 
