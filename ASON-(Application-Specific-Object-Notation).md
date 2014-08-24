@@ -7,8 +7,8 @@ ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON s
 3. Optional colon/comma delimiters
 4. An ASON file can be an object or a list
 5. A root level ASON object can omit it's braces, and a root level ASON list can omit it's square brackets
-6. Nameless Object Fields (explained later)
-7. Singular Name Elements (explained later)
+6. Singular Name Elements (explained later)
+7. Nameless Object Fields (explained later)
 8. Tables (a concise way for representing a list of objects)
 
 ### ASON advanatages over JSON
@@ -51,15 +51,84 @@ menu {
 ```
 ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  Like JSON, ASON maintains an insensitivity to whitespace.  Also, note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
 
+#### Singular Name Elements
+
+When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed separately using the `SingularName` of that list field.  Let's use the following object to see an example:
+```D
+object Person {
+    string name;
+    int age;
+    @SingularName("child")
+    Person[] children;
+}
+```
+Then the same data could be written using the square brackets:
+```D
+name "Queen Elizabeth II"
+birthYear 1926
+children [
+    {name "Princess Anne" birthYear 1950}
+    {name "Prince Andrew" birthYear 1960
+        children [
+            {name "Princess Eugenie of York" birthYear 1990}
+            {name "Princess Beatrice of York" birthYear 1988}
+        ]
+    }
+]
+```
+or using the SingularName:
+```D
+name "Queen Elizabeth II"
+birthYear 1926
+child {name "Princess Anne" birthYear 1950}
+child {name "Prince Andrew" 1960
+    child {name "Princess Eugenie of York" birthYear 1990}
+    child {name "Princess Beatrice of York" birthYear 1988}
+}
+```
 #### Nameless Object Fields
 
-In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name and become "nameless".  If an object writes all of it's nameless fields and the next token is not an open brace, then the object has omitted its curly brace section. Because of this, nameless fields are required by default, unless specified by the application. This is to prevent a user from forgetting to include the curly-brace section on an object that has not provided all it's nameless fields.
+In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name and become "nameless".  Here's an example:
+```D
+// object Person { string name; int age; string occupation;
+//                 Person[] children;}
+// Assume that name/age/occupation are nameless fields in that order
 
-Note: It's ok to omit the curly-brace section of an object that is a child or a singular named object of another object because the next token must be a field name, but inside a list of objects, the curly brace could be the curly-brace section of the current object or the next object, need to figure out how to resolve this ambiguity.
+// The following are all the same
+"Jim" 42 "Banker";
+"Jim" {age 42 occupation "Banker"}
+{name "Jim" age 42 occupation "Banker"}
+```
+
+The first representation of `"Jim"` had no curly brace section because all of it's fields were written as nameless.  Instead of a curly-brace section, it used a semi-colon to mark the end of the object.
+> In a list of objects, every object must have a curly-brace section, unless it is ended with a semi-colon or is the last object in the list.
+
+ASON does allow objects that don't appear in a list to omit their ending semi-colon as long as all their nameless fields have been specified.  However, in some cases it still makes sense to use the semi-colon for clarity, this is up to the developers discretion. Let's assume that the `children` field has a singular name of `child` and see some examples:
+
+```D
+name "Jim"
+age 42
+occupation "Banker"
+child "Barbara" 19 "Student" // no need for the semi-colon because "Barbara"
+                             // is not in a list and all her nameless fields
+                             // have been included
+child "Joe" 16 null          // "Joe" also doesn't need a semi-colon because he
+                             // used null to include all his nameless fields
+child "Sally";               // "Sally" needs a semi colon because she's missing
+                             // some of her nameless fields
+children [
+    "Arthur" 24 "Fireman";   // Needs the semi-colon because "Arthur" is in a list
+    {name "Oliver"}          // Demonstrates that if "Arthur" did not include the semi
+                             // colon, then this curly brace would be the start of
+                             // "Arthur"'s curly-brace section instead of another child object
+]
+```
+
+Note: When an application indicates to the parser that a field is nameless, it is now required by default.  The application must explicitly tell the parser if a nameless field is optional.  This is because when nameless fields are optional, some objects will require a semi-colon and some will not.  It is better if a particular ASON object either requires all objects to have a semi-colon, or none of them.
 
 > Warning: Take special care when deciding if a field is special enough to be written as nameless.  In some cases Nameless fields are harder for a human to interpret.  If the ASON you are writing is meant to be maintained by humans then keep in mind that a little more verbosity is ok if it means the data is easier to understand. However, every case is unique so ASON leaves this decision up to the developer to determine for their own application.
 
-For the sake of demonstration, let's take this concept to the extreme.  Let's rewrite the previous example assuming that every object field is special enough to become a nameless field.
+For the sake of demonstration, let's take this concept to the extreme.  Let's rewrite the original example assuming that every object field is special enough to become a nameless field.
 ```apacheconf
 menu file File {
   popup [
@@ -76,62 +145,10 @@ This example looks much different than the original JSON, however, remember that
 menu file File{popup[New:CreateNewDoc(),Open:OpenDoc(),Close:CloseDoc]}
 ```
 
-The last thing to notice is that the `popup` object and the `menuitem` objects have all omited their curly braces completely.  This is OK when an object has included all of its nameless fields.  If an object omits any of its nameless fields and has no named fields, the nameless fields can be written in with default values, or the object can be ended early with a comma (an empty curly brace section will do the same thing), i.e.
-```apacheconf
-name "Michael" "Jordan"  # All nameless fields included.
-name "Jack" null         # Uses null to indicate to the
-                         # application it's last nameless
-                         # field is empty.
-name "Jill",             # Omits the last nameless field
-                         # and indicates it has ended early with a comma
-name "Billy"{}           # Also omits the last nameless field but the
-                         # comma isn't necessary because it still has a curly
-                         # brace section
-```
-
-Notice that the last example with the empty curly brace section looks a little awkward.  This is ok because in most cases, all nameless fields are also required fields.  Unless there's a very good reason, avoid non-required nameless fields at all costs.
-
-Note: When an application indicates to the parser that a field is nameless, it should become required.  The application must explicitly tell the parser if a nameless field is optional.
-
 #### Quoted Strings
 
-Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between then (including newlines) and 2 escape sequences: `\\` and `\'`.
+Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between them (including newlines) and 2 escape sequences: `\\` and `\'`.
 
-#### Singular Name Elements
-
-When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed separately using the `SingularName` of that list field.  Let's use the following object to see an example:
-```D
-object Person {
-    string name;
-    int age;
-    @SingularName("child")
-    Person[] children;
-}
-```
-Then the same data could be written in the following ways:
-```D
-name "Queen Elizabeth II"
-birthYear 1926
-children [
-    "Princess Anne" 1950 {}
-    "Prince Andrew" 1960 {
-        children [
-            "Princess Eugenie of York" 1990 { }
-            "Princess Beatrice of York" 1988 { }
-        ]
-    }
-]
-```
-or using the SingularName:
-```D
-name "Queen Elizabeth II"
-birthYear 1926
-child "Princess Anne" 1950 { }
-child "Prince Andrew" 1960 {
-    child "Princess Eugenie of York" 1990 { }
-    child "Princess Beatrice of York" 1988 { }
-}
-```
 #### Tables
 
 When representing an array of objects it can be cumbersome to rewrite the field names over and over.  Nameless fields could be used but can result in ASON that is hard to read.  Instead, a table could be used. Here's an example:
