@@ -127,9 +127,9 @@ children [
     "Edgar"                  // Doesn't require a semi-colon because it
                              // is the last object in the list, but it is
                              // still recommended to include it anyway for
-                             // consistency and in case the order is changed.
-                             // This optional semi-colon is more useful
-                             // for one-line object lists.
+                             // consistency and in case the order is
+                             // changed. This optional semi-colon is more
+                             // useful for one-line object lists.
 ]
 ```
 
