@@ -288,3 +288,13 @@ Note: in the parser implementation, to check if a field has already appeared use
      object will have a compile-time mapping to a bit that can be set in this field.
 	 Note that this can be used to tell when a new object is started but also can be
 	 used to find fields that shouldn't be duplicated.
+
+#### How to handle a list of objects with no curly brace section
+
+There is a special case where an ambiguity can occur in a list of objects.  If an object decides to omit its curly brace section, and the next item starts with a curly brace, then the parser does not know if that curly brace belongs to the previous object or the next object.  Here's some ways to fix this:
+
+Idea 1. In a list of objects, an object with no curly brace section must use a comma
+  * If the parser sees the object has ended and sees no curly brace or comma (or `]`), then it can throw an error saying that it should use a comma to prevent ambiguity.
+
+Idea 2. If any object in the list has any nameless fields, then every object must have at least 1 nameless field.  This solves the ambiguity because when every object has at least one nameless field, if a curly brace is encountered then it belongs to the current object whose nameless fields were just written.
+  * The parser can implement this by checking the first object in the list.  If it has any nameless fields, then every object in the list must have at least 1 nameless fields, it it doesn't have any, then every object must have no nameless fields.
