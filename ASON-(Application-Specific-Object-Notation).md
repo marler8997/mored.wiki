@@ -224,10 +224,9 @@ Note: This format is NOT whitespace sensitive, even to newlines.
 ```
 ason ::= '{'? name_values '}'? | '['? (value ','?)* ']'?
 
-object ::= (simple_value ','?)* '{' name_values '}'
+object ::= (simple_value ','?)* ( ';' | '{' name_values '}' )
 
 name_values ::= ( string ':'? value ','?)*
-
 
 list   ::= '[' (value ','?)* ']'
 
