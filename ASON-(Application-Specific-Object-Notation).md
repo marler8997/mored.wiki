@@ -133,6 +133,8 @@ children [
 ]
 ```
 
+Keep in mind that the purpose of the optional semi-colon is for convenience.  If knowing when to end an object with a semi-colon is confusing/inconvenient, then just make sure every object ends with a curly-brace or a semi-colon.
+
 Note: When an application indicates to the parser that a field is nameless, it is now required by default.  The application must explicitly tell the parser if a nameless field is optional.  This is because when nameless fields are optional, some objects will require a semi-colon and some will not.  It is better if a particular ASON object either requires all objects to have a semi-colon, or none of them.
 
 > Warning: Take special care when deciding if a field is special enough to be written as nameless.  In some cases Nameless fields are harder for a human to interpret.  If the ASON you are writing is meant to be maintained by humans then keep in mind that a little more verbosity is ok if it means the data is easier to understand. However, every case is unique so ASON leaves this decision up to the developer to determine for their own application.
