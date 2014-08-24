@@ -76,14 +76,17 @@ This example looks much different than the original JSON, however, remember that
 menu file File{popup[New:CreateNewDoc(),Open:OpenDoc(),Close:CloseDoc]}
 ```
 
-The last thing to notice is that the `popup` object and the `menuitem` objects have all omited their curly braces completely.  This is OK when an object has included all of its nameless fields.  If an object wanted to omit any of its nameless fields and had no named fields, the nameless fields could be written in with default values, or an empty curly brace section could be included, i.e.
+The last thing to notice is that the `popup` object and the `menuitem` objects have all omited their curly braces completely.  This is OK when an object has included all of its nameless fields.  If an object omits any of its nameless fields and has no named fields, the nameless fields can be written in with default values, or the object can be ended early with a comma (an empty curly brace section will do the same thing), i.e.
 ```apacheconf
-name "Michael" "Jordan"  # All nameless fields included
+name "Michael" "Jordan"  # All nameless fields included.
 name "Jack" null         # Uses null to indicate to the
                          # application it's last nameless
-                         # field is empty
-name "Jill" { }          # Omits the last nameless field
-                         # so it must have a curly brace section
+                         # field is empty.
+name "Jill",             # Omits the last nameless field
+                         # and indicates it has ended early with a comma
+name "Billy"{}           # Also omits the last nameless field but the
+                         # comma isn't necessary because it still has a curly
+                         # brace section
 ```
 
 Notice that the last example with the empty curly brace section looks a little awkward.  This is ok because in most cases, all nameless fields are also required fields.  Unless there's a very good reason, avoid non-required nameless fields at all costs.
@@ -298,3 +301,6 @@ Idea 1. In a list of objects, an object with no curly brace section must use a c
 
 Idea 2. If any object in the list has any nameless fields, then every object must have at least 1 nameless field.  This solves the ambiguity because when every object has at least one nameless field, if a curly brace is encountered then it belongs to the current object whose nameless fields were just written.
   * The parser can implement this by checking the first object in the list.  If it has any nameless fields, then every object in the list must have at least 1 nameless fields, it it doesn't have any, then every object must have no nameless fields.
+
+#### Note
+Need to remove the comma from the nameless values to allow objects with no curly brace section to be ended with commas, or use semi-colons instead.
