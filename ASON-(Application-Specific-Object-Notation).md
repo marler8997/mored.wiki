@@ -243,6 +243,8 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 
 If an object has another object as a field (not a list of objects), then that field cannot be `Nameless`.  This is to prevent ambiguity from knowing if the open curly brace belongs to the child object or the object itself.
 
+Also, note that a root level ASON object cannot write any of it's fields as "nameless", that's just weird.
+
 ##### When semi-colons are required for objects with no curly-braces
 
 Keep in mind that the purpose of the optional semi-colon is for convenience.  If knowing when to end an object with a semi-colon is confusing/inconvenient, then just use the semi-colon every time an object doesn't have a curly-brace section.  There are some cases where omitting the semi-colon makes sense, but in most cases, using the semi-colon makes the ASON easier to read anyway.  Having said that, here are some examples that demonstrate when a semi-colon is necessary and why it is necessary.
