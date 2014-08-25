@@ -51,6 +51,12 @@ menu {
 ```
 ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  Like JSON, ASON maintains an insensitivity to whitespace.  Also, note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
 
+#### Strings
+
+Since ASON supports non-quoted strings, it has no need to specify a syntax for numbers.  If an invalid number is used, the parser will throw an exception when it becomes aware that the field is supposed to be a number.  If the application passes this information to the parser, this will be done immediately, otherwise, it will be done when then application queries some data structure representation of the ASON for the number.
+
+Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between them (including newlines) and 2 escape sequences: `\\` and `\'`.
+
 #### Singular Name Elements
 
 When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed separately using the `SingularName` of that list field.  Let's use the following object to see an example:
@@ -103,37 +109,7 @@ In some situations there are special fields in a object that don't need to be na
 The first representation of `"Jim"` had no curly brace section because all of it's fields were written as nameless.  Instead of a curly-brace section, it used a semi-colon to mark the end of the object.
 > In a list of objects, every object must have a curly-brace section, unless it is ended with a semi-colon or is the last object in the list.
 
-ASON does allow objects that don't appear in a list to omit their ending semi-colon as long as all their nameless fields have been specified.  However, in some cases it still makes sense to use the semi-colon for clarity, this is up to the developers discretion. Let's assume that the `children` field has a singular name of `child` and see some examples:
-
-```D
-name "Jim"
-age 42
-occupation "Banker"
-child "Barbara" 19 "Student" // no need for the semi-colon because "Barbara"
-                             // is not in a list and all her nameless fields
-                             // have been included.
-child "Joe" 16 null          // "Joe" also doesn't need a semi-colon because
-                             // null still counts as a nameless field.
-child "Sally";               // "Sally" needs a semi-colon because she's
-                             // missing some nameless fields.
-children [
-    "Arthur" 24 "Fireman";   // Needs the semi-colon because "Arthur" is
-                             // inside a list.
-    {name "Oliver"}          // Demonstrates why list objects must have a
-                             // semi-colon. If "Arthur" did not have a
-                             // semi-colon, then this curly brace would be
-                             // the start of "Arthur"'s curly-brace section
-                             // instead of another child object.
-    "Edgar"                  // Doesn't require a semi-colon because it
-                             // is the last object in the list, but it is
-                             // still recommended to include it anyway for
-                             // consistency and in case the order is
-                             // changed. This optional semi-colon is more
-                             // useful for one-line object lists.
-]
-```
-
-Keep in mind that the purpose of the optional semi-colon is for convenience.  If knowing when to end an object with a semi-colon is confusing/inconvenient, then just make sure every object ends with a curly-brace or a semi-colon.
+ASON does allow objects that don't appear in a list to omit their ending semi-colon as long as all their nameless fields have been specified.  See (Odd Corner Cases section for examples). However, in some cases it still makes sense to use the semi-colon for clarity, this is up to the developers discretion.
 
 Note: When an application indicates to the parser that a field is nameless, it is now required by default.  The application must explicitly tell the parser if a nameless field is optional.  This is because when nameless fields are optional, some objects will require a semi-colon and some will not.  It is better if a particular ASON object either requires all objects to have a semi-colon, or none of them.
 
@@ -155,10 +131,6 @@ This example looks much different than the original JSON, however, remember that
 ```apacheconf
 menu file File{popup[New:CreateNewDoc(),Open:OpenDoc(),Close:CloseDoc]}
 ```
-
-#### Quoted Strings
-
-Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between them (including newlines) and 2 escape sequences: `\\` and `\'`.
 
 #### Tables
 
@@ -269,7 +241,41 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 
 ### Corner Cases and Odd Rules
 
-If an object has another object as a field (not a list of objects), then that field cannot be a `NoName` field.  This is to prevent ambiguity from knowing if the open curly brace is the start of the `NoName` field's "named fields" or the object's own "named fields".
+If an object has another object as a field (not a list of objects), then that field cannot be `Nameless`.  This is to prevent ambiguity from knowing if the open curly brace belongs to the child object or the object itself.
+
+##### When semi-colons are required for objects with no curly-braces
+
+Keep in mind that the purpose of the optional semi-colon is for convenience.  If knowing when to end an object with a semi-colon is confusing/inconvenient, then just use the semi-colon every time an object doesn't have a curly-brace section.  There are some cases where omitting the semi-colon makes sense, but in most cases, using the semi-colon makes the ASON easier to read anyway.  Having said that, here are some examples that demonstrate when a semi-colon is necessary and why it is necessary.
+
+Assume this file represents a `person` object with 3 nameless fields, `name/age/occuption` in that order, and an array of person objects called `children` with a singular name of `child`.
+
+```D
+name "Jim"
+age 42
+occupation "Banker"
+child "Barbara" 19 "Student" // no need for the semi-colon because "Barbara"
+                             // is not in a list and all her nameless fields
+                             // have been included.
+child "Joe" 16 null          // "Joe" also doesn't need a semi-colon because
+                             // null still counts as a nameless field.
+child "Sally";               // "Sally" needs a semi-colon because she's
+                             // missing some nameless fields.
+children [
+    "Arthur" 24 "Fireman";   // Needs the semi-colon because "Arthur" is
+                             // inside a list.
+    {name "Oliver"}          // Demonstrates why list objects must have a
+                             // semi-colon. If "Arthur" did not have a
+                             // semi-colon, then this curly brace would be
+                             // the start of "Arthur"'s curly-brace section
+                             // instead of another child object.
+    "Edgar"                  // Doesn't require a semi-colon because it
+                             // is the last object in the list, but it is
+                             // still recommended to include it anyway for
+                             // consistency and in case the order is
+                             // changed. This optional semi-colon is more
+                             // useful for one-line object lists.
+]
+```
 
 ### Ideas
 
@@ -318,16 +324,3 @@ Note: in the parser implementation, to check if a field has already appeared use
      object will have a compile-time mapping to a bit that can be set in this field.
 	 Note that this can be used to tell when a new object is started but also can be
 	 used to find fields that shouldn't be duplicated.
-
-#### How to handle a list of objects with no curly brace section
-
-There is a special case where an ambiguity can occur in a list of objects.  If an object decides to omit its curly brace section, and the next item starts with a curly brace, then the parser does not know if that curly brace belongs to the previous object or the next object.  Here's some ways to fix this:
-
-Idea 1. In a list of objects, an object with no curly brace section must use a comma
-  * If the parser sees the object has ended and sees no curly brace or comma (or `]`), then it can throw an error saying that it should use a comma to prevent ambiguity.
-
-Idea 2. If any object in the list has any nameless fields, then every object must have at least 1 nameless field.  This solves the ambiguity because when every object has at least one nameless field, if a curly brace is encountered then it belongs to the current object whose nameless fields were just written.
-  * The parser can implement this by checking the first object in the list.  If it has any nameless fields, then every object in the list must have at least 1 nameless fields, it it doesn't have any, then every object must have no nameless fields.
-
-#### Note
-Need to remove the comma from the nameless values to allow objects with no curly brace section to be ended with commas, or use semi-colons instead.
