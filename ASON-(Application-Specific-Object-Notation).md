@@ -239,6 +239,27 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 
 
 
+### ASON to JSON Converter
+If an ASON file uses any nameless fields then in order to convert that ASON to JSON, the converter tool needs to know the names of those nameless fields.  If the ASON does not use any nameless fields, then it can easily be converted to JSON.
+
+##### Determining if ASON is an object or a list
+Every JSON tree is a single JSON object.  An ASON tree can be an object or a list of objects. It also supports omitting the root level curly-braces or square-brackets.  A generic parser can determine what the ASON file represents in the following ways:
+
+```D
+if( first character is '[') {
+    // The ASON file is a list of objects
+} else if(first character is '{' AND file contains more than one object) {
+    // The ASON file is a list that has omitted it's square-brackets
+} else {
+    // The ASON file is a single object that has omitted it's curly-braces
+}
+```
+
+If the ASON tree is a single object then it's a one-to-one mapping to JSON.  If it is a list of objects, then ASON must give a name to the list.  By default this is an empty name:
+```D
+{"":[ list_of_objects ]}
+```
+
 ### Corner Cases and Odd Rules
 
 If an object has another object as a field (not a list of objects), then that field cannot be `Nameless`.  This is to prevent ambiguity from knowing if the open curly brace belongs to the child object or the object itself.
