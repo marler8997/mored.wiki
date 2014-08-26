@@ -5,8 +5,8 @@ ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON s
 1. Comments (single-line comments: `#` and `//`, multi-line comments:`/*` `*/`)
 2. Non-Quoted strings and Single-Quoted strings
 3. Optional colon/comma delimiters
-4. An ASON file can be an object or a list
-5. A root level ASON object can omit it's braces, and a root level ASON list can omit it's square brackets
+4. An ASON file can have multiple root level objects
+5. If an ASON file has one root level object, the root level curly-braces are optional.
 6. Singular Name Elements (explained later)
 7. Nameless Object Fields (explained later)
 8. Tables (a concise way for representing a list of objects)
@@ -194,7 +194,7 @@ Characters | Description
 Note: This format is NOT whitespace sensitive, even to newlines.
 
 ```
-ason ::= '{'? name_values '}'? | '['? (value ','?)* ']'?
+ason ::= '{'? name_values '}'? | ('{' name_values '}' ','?)*
 
 object ::= (simple_value ','?)* ( ';' | '{' name_values '}' )
 
@@ -240,20 +240,16 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 
 
 ### ASON to JSON Converter
-If an ASON file uses any nameless fields then in order to convert that ASON to JSON, the converter tool needs to know the names of those nameless fields.  If the ASON does not use any nameless fields, then it can easily be converted to JSON.
+If the ASON does not use any nameless fields, then it can easily be converted to JSON.
+
+If an ASON file does have nameless fields then it will need to know the names of those fields to reproduce the original JSON.  Otherwise, it can include the nameless fields by assigning them to the index they appeared in, i.e.
+```D
+ASON: person "Jim" 42 "Banker"
+JSON: "person": {"0":"Jim", "1":42, "2":"Banker"}
+```
 
 ##### Determining if ASON is an object or a list
-Every JSON tree is a single JSON object.  An ASON tree can be an object or a list of objects. It also supports omitting the root level curly-braces or square-brackets.  A generic parser can determine what the ASON file represents in the following ways:
-
-```D
-if( first character is '[') {
-    // The ASON file is a list of objects
-} else if(first character is '{' AND file contains more than one object) {
-    // The ASON file is a list that has omitted it's square-brackets
-} else {
-    // The ASON file is a single object that has omitted it's curly-braces
-}
-```
+Every JSON tree is a single JSON object.  An ASON tree can be an object or a list of objects. It also supports omitting the root level curly-braces if there is only one object.
 
 If the ASON tree is a single object then it's a one-to-one mapping to JSON.  If it is a list of objects, then ASON must give a name to the list.  By default this is an empty name:
 ```D
