@@ -72,17 +72,17 @@ Characters | Description
 Note: This format is NOT whitespace sensitive, even to newlines.
 
 ```
-gds ::= ((gds_value | attribute) ','?)*
+gds ::= ((value | attribute) ','?)*
 
-gds_value ::= object | list | table | string
+value ::= object | list | table | string
 					  
-object ::= '{' ( string ':'? gds_value ','?)* '}'
+object ::= '{' ( string ':'? value ','?)* '}'
 
-list   ::= '[' (gds_value ','?)* ']'
+list   ::= '[' (value ','?)* ']'
 
 table  ::= '<' (string ','?)* '>' list
 
-attribute ::= string '=' gds_value
+attribute ::= string '=' value
 
 string   ::= any_non_whitespace_or_control_character+ |
            "'" ( any_char_except_single_quote_or_backslash |
@@ -96,8 +96,8 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 
 ##### gds
 ![Object Grammar Rule](http://marler8997.github.io/gds/gds.png)
-##### gds_value
-![Object Grammar Rule](http://marler8997.github.io/gds/gds_value.png)
+##### value
+![Object Grammar Rule](http://marler8997.github.io/gds/value.png)
 ##### object
 ![Object Grammar Rule](http://marler8997.github.io/gds/object.png)
 ##### list
