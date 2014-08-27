@@ -6,9 +6,8 @@ GDS is built on two structures
 
 * An ordered list of values. This can represent an array, vector, list, or sequence.
 
-#### Object
-
-![Object Grammar Rule](http://marler8997.github.io/gds/object.png)
+#### Name Value Pairs
+![Object Grammar Rule](http://marler8997.github.io/gds/name_values.png)
 
 A section of GDS name/value pairs delimited by `{` curly-braces `}` is called an "object".  The names can optionally be separated from their values using a colon and the name/value pairs can optionally be separated by commas.  GDS also supports a trailing comma after the name/value pairs.
 
@@ -72,13 +71,13 @@ Characters | Description
 Note: This format is NOT whitespace sensitive, even to newlines.
 
 ```
-gds ::= ((value | attribute) ','?)*
+values ::= (value ','?)*
 
-value ::= object | list | table | string
+value ::= name_values | list | table | attribute | string
 					  
-object ::= '{' ( string ':'? value ','?)* '}'
+name_values ::= '{' ( string ':'? values ','?)* '}'
 
-list   ::= '[' (value ','?)* ']'
+list   ::= '[' values ']'
 
 table  ::= '<' (string ','?)* '>' list
 
@@ -94,12 +93,12 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
                       '"' | "'" | '\' | '#' | '/' | '*' | '='
 ```	
 
-##### gds
-![Object Grammar Rule](http://marler8997.github.io/gds/gds.png)
+##### values
+![Object Grammar Rule](http://marler8997.github.io/gds/values.png)
 ##### value
 ![Object Grammar Rule](http://marler8997.github.io/gds/value.png)
-##### object
-![Object Grammar Rule](http://marler8997.github.io/gds/object.png)
+##### name_values
+![Object Grammar Rule](http://marler8997.github.io/gds/name_values.png)
 ##### list
 ![Object Grammar Rule](http://marler8997.github.io/gds/list.png)
 ##### table
