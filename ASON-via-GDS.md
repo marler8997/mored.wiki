@@ -1,16 +1,14 @@
-GDL is a general syntax for representing data.  It's syntax is a superset of JSON, so any JSON file is also a valid GDL file. One way of looking at GDL is as a set of extensions to JSON. Coming from this perspective, GDL supports all JSON's features as well as:
+ASON is a superset of JSON that uses the GDS syntax (General Data Syntax).  ASON is a superset of JSON, so any JSON file is also a valid ASON file. One way of looking at ASON is as a set of extensions to JSON. Coming from this perspective, ASON supports all JSON's features as well as:
 
 1. Comments
 2. Non-Quoted strings and Single-Quoted strings
 3. Optional colon/comma delimiters
-4. A GDL file can have multiple root level objects
-5. If a GDL file has one root level object, the root level curly-braces are optional.
+4. Multiple root level objects
+5. Optional curly braces for a single root level object
 6. Singular Name Elements
 7. Attributes
 7. Nameless Object Fields
 8. Tables
-
-Keep in mind that GDL is able to represent different kinds of objects than JSON.  However most of the extra data structures have an intuitive mapping to these two types of data structures, which will be explained.
 
 ### Examples
 
@@ -28,7 +26,7 @@ Here's an example taken from [http://json.org/example](http://json.org/example):
   }
 }}
 ```
-This JSON data is also valid GDL.  Let's use extra features 1 through 5 (see above) to make this data a little more concise:
+This JSON data is also valid ASON.  Let's use extra features 1 through 5 (see above) to make this data a little more concise:
 ```D
 menu {
   id file
