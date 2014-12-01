@@ -18,6 +18,7 @@ void pushHandler(ConditionHandlerNode* node)
 in
 {
     assert(node.handler !is null);
+    assert(node.isHigherOnStackThan(topOfHandlerStack)); // Ensure stack integrity
 }
 body
 {
@@ -35,3 +36,4 @@ body
 }
 ```
 
+This code shows how the ConditionHandler stack could be managed but what does the ConditionHandler type look like?
