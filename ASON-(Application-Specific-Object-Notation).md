@@ -343,3 +343,5 @@ Note: in the parser implementation, to check if a field has already appeared use
      object will have a compile-time mapping to a bit that can be set in this field.
 	 Note that this can be used to tell when a new object is started but also can be
 	 used to find fields that shouldn't be duplicated.
+
+Note: The Nameless Field feature changes quite a few things about ASON.  I should probably distinguish normal ASON and ASONextended using ".ason" and ".asone".  ASONextended can be quite useful for some application specific formats but for general use it can make things more confusing.  Any normal ASON file can be converted to JSON without any ambiguity.
