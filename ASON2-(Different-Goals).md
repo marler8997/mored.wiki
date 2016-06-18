@@ -4,12 +4,13 @@ ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON s
 
 1. Comments (single-line comments with `//`, multi-line comments with `/*` `*/`)
 2. Non-Quoted strings (should I add other strings like single-quoted or literal?)
-3. Optional comma delimiters.
+3. Makes commas optional and allows a trailing comma in objects and lists.
 5. An ASON file can have multiple root level objects
 6. If an ASON file has one root level object, the root level curly-braces are optional.
 7. A syntax to specify items in a list individually
-8. Nameless Object Fields (explained later)
-9. Tables (a concise way for representing a list of objects)
+8. Tables (a concise way for representing a list of objects)
+
+There is also an extension of ASON that when used it called ASONE (ASON Extended).  This extended version adds a new feature called "Nameless Object Fields".  This feature is not included in regular ASON because it makes ASON files ambiguous without a schema that specifies how to handle the nameless fields.
 
 ### ASON advanatages over JSON
 
