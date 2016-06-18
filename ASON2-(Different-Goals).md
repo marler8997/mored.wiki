@@ -4,11 +4,10 @@ ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON s
 
 1. Comments (single-line comments with `//`, multi-line comments with `/*` `*/`)
 2. Non-Quoted strings (should I add other strings like single-quoted or literal?)
-3. Optional comma delimiters? (Maybe)
-4. Optional colon delimiters? (Probably not)
+3. Optional comma delimiters.
 5. An ASON file can have multiple root level objects
 6. If an ASON file has one root level object, the root level curly-braces are optional.
-7. Singular Name Elements (explained later)
+7. A syntax to specify items in a list individually
 8. Nameless Object Fields (explained later)
 9. Tables (a concise way for representing a list of objects)
 
@@ -58,14 +57,13 @@ Since ASON supports non-quoted strings, it has no need to specify a syntax for n
 
 Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between them (including newlines) and 2 escape sequences: `\\` and `\'`.
 
-#### Singular Name Elements
+#### List elements individually
 
-When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed separately using the `SingularName` of that list field.  Let's use the following object to see an example:
+When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed individually using a `+` character to indicate it belongs to a list.  Let's use the following object to see an example:
 ```D
 object Person {
     string name;
     int age;
-    @SingularName("child")
     Person[] children;
 }
 ```
@@ -83,14 +81,14 @@ children: [
     }
 ]
 ```
-or using the SingularName:
+or listing them individually:
 ```D
 name: "Queen Elizabeth II"
 birthYear: 1926
-child: {name: "Princess Anne", birthYear: 1950}
-child: {name: "Prince Andrew", birthYear: 1960
-    child: {name: "Princess Eugenie of York", birthYear: 1990}
-    child: {name: "Princess Beatrice of York", birthYear: 1988}
+children + {name: "Princess Anne", birthYear: 1950}
+children + {name: "Prince Andrew", birthYear: 1960
+    children + {name: "Princess Eugenie of York", birthYear: 1990}
+    children + {name: "Princess Beatrice of York", birthYear: 1988}
 }
 ```
 #### Nameless Object Fields
