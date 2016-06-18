@@ -14,10 +14,8 @@ There is also an extension of ASON that when used it called ASONE (ASON Extended
 
 ### ASON advanatages over JSON
 
-1. Represents the same data with less characters
+1. Easier for humans to read and write.
 2. Supports comments
-3. Easier to write (easier to read is probably more of an opinion)
-4. No problems with the last comma in an object or list
 
 ### Examples
 
