@@ -58,15 +58,7 @@ Both single and double quoted strings allow a user to write a single value that 
 
 #### List elements individually
 
-When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed individually using a `+` character to indicate it belongs to a list.  Let's use the following object to see an example:
-```D
-object Person {
-    string name;
-    int age;
-    Person[] children;
-}
-```
-Then the same data could be written using the square brackets:
+The reason for this feature is to provide a mechanism to alleviate excessive indentation.  When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed individually using a `+` character to indicate it belongs to the list. Then the same data could be written using the square brackets:
 ```D
 name: "Queen Elizabeth II"
 birthYear: 1926
@@ -92,7 +84,7 @@ children + {name: "Prince Andrew", birthYear: 1960
 ```
 #### Tables
 
-When representing an array of objects it can be cumbersome to rewrite the field names over and over.  Nameless fields could be used but can result in ASON that is hard to read.  Instead, a table could be used. Here's an example:
+A table is a an array of common objects.  Such an array can be represented like this
 ```D
 // List of objects
 [
@@ -101,6 +93,9 @@ When representing an array of objects it can be cumbersome to rewrite the field 
 {FirstName:"Bob"   ,LastName:"Jones" ,Occupation:"Manager",Age:35},
 {FirstName:"Ashley",LastName:"Brown" ,Occupation:"Teacher",Age:32}
 ]
+```
+However ASON provides a syntax to represent this type of data without having to include the same field names for every object.
+```
 // Rewritten using the table syntax
 <FirstName LastName Occupation Age> [
  "Jim"     "White"  "Banker"   28
