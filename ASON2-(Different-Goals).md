@@ -5,10 +5,10 @@ ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON s
 1. Comments (single-line comments with `//`, multi-line comments with `/*` `*/`)
 2. Non-Quoted strings (should I add other strings like single-quoted or literal?)
 3. Makes commas optional and allows a trailing comma in objects and lists.
-5. An ASON file can have multiple root level objects
-6. If an ASON file has one root level object, the root level curly-braces are optional.
-7. A syntax to specify items in a list individually
-8. Tables (a concise way for representing a list of objects)
+4. An ASON file can have multiple root level objects
+5. An ASON file with one root level object can omit the root level curly-braces.
+6. A syntax to specify items in a list individually
+7. Tables (a concise way for representing a list of objects)
 
 There is also an extension of ASON that when used it called ASONE (ASON Extended).  This extended version adds a new feature called "Nameless Object Fields".  This feature is not included in regular ASON because it makes ASON files ambiguous without a schema that specifies how to handle the nameless fields.
 
@@ -36,10 +36,10 @@ Here's an example taken from [http://json.org/example](http://json.org/example):
 This JSON data is also valid ASON.  Let's use extra features 1 through 5 (see above) to make this data a little more concise:
 ```apacheconf
 menu : {
-  id : file
-  value : File
-  popup : {
-    menuitem [
+  id: file
+  value: File
+  popup: {
+    menuitem: [
       {value: New, onclick:"CreateNewDoc()"}
       {value: Open, onclick:"OpenDoc()"}
       {value: Close, onclick:"CloseDoc()"}
@@ -90,7 +90,27 @@ children + {name: "Prince Andrew", birthYear: 1960
     children + {name: "Princess Beatrice of York", birthYear: 1988}
 }
 ```
-#### Nameless Object Fields
+#### Tables
+
+When representing an array of objects it can be cumbersome to rewrite the field names over and over.  Nameless fields could be used but can result in ASON that is hard to read.  Instead, a table could be used. Here's an example:
+```D
+// List of objects
+[
+{FirstName:"Jim"   ,LastName:"White" ,Occupation:"Banker" ,Age:28},
+{FirstName:"Lisa"  ,LastName:"Miller",Occupation:"Cashier",Age:42},
+{FirstName:"Bob"   ,LastName:"Jones" ,Occupation:"Manager",Age:35},
+{FirstName:"Ashley",LastName:"Brown" ,Occupation:"Teacher",Age:32}
+]
+// Rewritten using the table syntax
+<FirstName LastName Occupation Age> [
+ "Jim"     "White"  "Banker"   28
+ "Lisa"    "Miller" "Cashier"  42
+ "Bob"     "Jones"  "Manager"  35
+ "Ashley"  "Brown"  "Teacher"  32
+]
+```
+
+#### ASONE Nameless Object Fields
 
 In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name and become "nameless".  Here's an example:
 ```D
@@ -130,63 +150,25 @@ This example looks much different than the original JSON, however, remember that
 menu file File{popup[New:CreateNewDoc(),Open:OpenDoc(),Close:CloseDoc]}
 ```
 
-#### Tables
-
-When representing an array of objects it can be cumbersome to rewrite the field names over and over.  Nameless fields could be used but can result in ASON that is hard to read.  Instead, a table could be used. Here's an example:
-```D
-// List of objects
-[
-{FirstName:"Jim"   ,LastName:"White" ,Occupation:"Banker" ,Age:28},
-{FirstName:"Lisa"  ,LastName:"Miller",Occupation:"Cashier",Age:42},
-{FirstName:"Bob"   ,LastName:"Jones" ,Occupation:"Manager",Age:35},
-{FirstName:"Ashley",LastName:"Brown" ,Occupation:"Teacher",Age:32}
-]
-// Rewritten using the table syntax
-<FirstName LastName Occupation Age> [
- "Jim"     "White"  "Banker"   28
- "Lisa"    "Miller" "Cashier"  42
- "Bob"     "Jones"  "Manager"  35
- "Ashley"  "Brown"  "Teacher"  32
-]
-```
-### Dictionary/Hash Map/Associative Array or whatever you call it
-
-For the sake of brevity we'll call this data structure a "map".
-A map uses the same syntax as an object.
-
-```D
-// Key type is string, Value type is string
-{
-  apple fruit
-  orange fruit
-  celery veggie
-}
-// Key type is number, Value type is string
-{
-  0 TheFirst
-  1 Second
-  100 TheLast
-}
-```
-
 ### What ASON doesn't do
 
 As of right now, ASON does not support special types.  This may change in the future but only for complex types.  The reason for this is so that if different organizations would like to share ASON files that contain complex literals such as date times, then instead of them having to agree upon a common format, they can use an already existing format.  However, maybe it would be better if ASON didn't try to define its own common types and just left it up to the application and organizations to choose an already existing format.  I'll have to think about this.
 
 ### Control Characters
 
-Characters | Description
------------|----------------------------------
-{  and }   | Used to delimit an object's "named fields"
-[  and ]   | Used to delimit a list
-;          | Used to mark the end of an object without a curly braces section
-,          | Used to optionally separate object fields or list elements
-"  and '   | Used to denote double-quoted and single-quoted strings
-\          | Used for escape sequences inside double quoted strings
-#  and //  | Single line comments
-/* and */  | Multiline comments
-< and >    | Used for tables
-=          | Not currently used but is reserved as a control character anyway
+Characters | Version | Description
+-----------|---------|-------------------------
+{  and }   |  ASON   | Used to delimit an object's "named fields"
+[  and ]   |  ASON   |  Used to delimit a list
+,          |  ASON   |  Used to optionally separate object fields or list elements
+"  and '   |  ASON   |  Used to denote double-quoted and single-quoted strings
+\          |  ASON   |  Used for escape sequences inside double quoted strings
+//         |  ASON   |  Single line comments
+/* and */  |  ASON   |  Multiline comments
+< and >    |  ASON   |  Used for tables
++          |  ASON   |  Used to add an item to an array
+;          |  ASONE  |  Used to mark the end of an object without a curly braces section
+=          |  NONE   |  Not currently used but is reserved as a control character anyway
 
 ### Grammar
 Note: This format is NOT whitespace sensitive, even to newlines.
