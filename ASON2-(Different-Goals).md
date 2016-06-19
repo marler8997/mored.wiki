@@ -167,7 +167,7 @@ Characters | Version | Description
 
 ### Grammar
 Note: This format is NOT whitespace sensitive, even to newlines.
-
+This grammar handles ASONE:
 ```
 ason ::= '{'? name_values '}'? | ('{' name_values '}' ','?)*
 
@@ -192,7 +192,6 @@ string   ::= any_non_whitespace_or_control_character+ |
 control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
                       '"' | "'" | '\' | '#' | '/' | '*'
 ```	
-
 ##### ason
 ![Object Grammar Rule](http://marler8997.github.io/images/ason.png)
 ##### object
@@ -213,6 +212,29 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 ![Object Grammar Rule](http://marler8997.github.io/images/control_character.png)
 
 
+This grammas should be sufficient for ASON:
+```
+ason ::= '{'? name_values '}'? | ('{' name_values '}' ','?)*
+
+object ::= '{' name_values '}'
+
+name_values ::= ( string ':' value ','?)*
+
+list   ::= '[' (value ','?)* ']'
+
+table  ::= '<' (string ','?)* '>' list
+
+value ::=  list | table | string | object
+
+string   ::= any_non_whitespace_or_control_character+ |
+           "'" ( any_char_except_single_quote_or_backslash |
+                 '\' ['\] )* "'" |
+          '"' ( ( any_char_except_quote_or_backslash )* |
+                  '\' (["\/bfnrt]|u FourHexDigits) ) '"'
+
+control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
+                      '"' | "'" | '\' | '#' | '/' | '*' | '+'
+```
 
 ### ASON to JSON Converter
 If the ASON does not use any nameless fields, then it can easily be converted to JSON.
