@@ -2,24 +2,22 @@ ASON is an extension of [JSON](http://json.org). Both formats are used to repres
 
 ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON supports the following extra features:
 
-1. Comments (single-line comments with `//`, multi-line comments with `/*` `*/`)
+1. Comments
 2. Non-Quoted strings
-3. Optional commas and allows a trailing at the end of objects and lists
-4. An ASON file can have multiple root level objects
-5. An ASON file with one root level object can omit the root level curly-braces.
-6. A syntax to specify items in a list individually
-7. Tables (a concise way for representing a list of objects)
+3. Optional commas
+4. Trailing commas
+5. Optional root level curly-braces
+6. Multiple root level objects in a file
+7. A syntax to write list elements individually
+8. A syntax to write a list of common objects more concisely (called Tables)
 
-is also an extension of ASON that when used is called ASONE (ASON Extended).  This extended version adds a new feature called "Nameless Object Fields".  This feature is not included in regular ASON because it makes ASON files ambiguous without a schema that specifies how to handle the nameless fields.
+### ASON vs JSON
 
-### ASON advanatages over JSON
-
-1. Easier for humans to read and write.
-2. Supports comments
+JSON is great if you need a simple format for serializing data structures.  It falls short when it's used for dynamic content that is maintained by humans.  The lack of support for comments makes this use-case unnecessarily difficult.  It's  also very strict and a bit verbose with things like requiring keys to be quoted and not allowing trailing commas.  ASON attempts to remedy these problems, making it ideal for these types of use-cases.
 
 ### Examples
 
-Here's an example taken from [http://json.org/example](http://json.org/example):
+Here's an example json file taken from [http://json.org/example](http://json.org/example):
 ```json
 {"menu": {
   "id": "file",
@@ -56,32 +54,51 @@ Since ASON supports non-quoted strings, it has no need to specify a syntax for n
 
 Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between them (including newlines) and 2 escape sequences: `\\` and `\'`.
 
-#### List elements individually
+#### A syntax to write list elements individually
 
-The reason for this feature is to provide a mechanism to alleviate excessive indentation.  When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed individually using a `+` character to indicate it belongs to the list. Then the same data could be written using the square brackets:
-```D
-name: "Queen Elizabeth II"
-birthYear: 1926
-children: [
-    {name: "Princess Anne", birthYear: 1950}
-    {name: "Prince Andrew", birthYear: 1960
-        children: [
-            {name: "Princess Eugenie of York", birthYear: 1990}
-            {name: "Princess Beatrice of York", birthYear: 1988}
-        ]
-    }
-]
+The reason for this feature is to provide a mechanism to alleviate excessive indentation.  Lists are normally denoted using the square brackets `[` `]`.  However, if the list is a value of an object you can use the `+` character to indicate you want to include an element in that list.  So the following can be represented in the traditional syntax:
 ```
-or listing them individually:
-```D
-name: "Queen Elizabeth II"
-birthYear: 1926
-children + {name: "Princess Anne", birthYear: 1950}
-children + {name: "Prince Andrew", birthYear: 1960
-    children + {name: "Princess Eugenie of York", birthYear: 1990}
-    children + {name: "Princess Beatrice of York", birthYear: 1988}
+{
+  shapes:[
+    circle
+    square
+    rectangle
+  ]
 }
 ```
+or using the new syntax:
+```
+{
+  shapes + circle
+  shapes + square
+  shapes + rectangle
+}
+```
+You can also use both
+```
+{
+  shapes : [circle, square]
+  shapes + rectangle
+}
+```
+even in the wrong order
+```
+{
+  shapes + rectangle
+  shapes : [circle, square]
+}
+```
+It's not highly recommended to use both, because using the traditional syntax more then once results in overriding the key with the new values.
+```
+{
+  shapes + rectangle
+  shapes : [circle, square] // shapes is [rectagle, circle, square]
+  shapes + triangle         // shapes is [rectagle, circle, square, triangle]
+  shapes : [octagon]        // shapes is [octagon]
+  shapes + [pentagon]       // shapes is [octagon, pentagon]
+}
+```
+
 #### Tables
 
 A table is a an array of common objects.  Such an array can be represented like this
@@ -105,7 +122,9 @@ However ASON provides a syntax to represent this type of data without having to 
 ]
 ```
 
-#### ASONE Nameless Object Fields
+#### Nameless Object Fields
+
+This last feature is not considered standard ASON.  If used, you are now using ASONE (ASON Extended) and your `.ason` file should be renamed to `.asone`. This feature is not included in standard ASON because it makes ASON files ambiguous unless you have a schema.
 
 In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name and become "nameless".  Here's an example:
 ```D
