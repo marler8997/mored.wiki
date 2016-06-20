@@ -2,25 +2,22 @@ ASON is an extension of [JSON](http://json.org). Both formats are used to repres
 
 ASON is a superset of JSON so every JSON file is also a valid ASON file.  ASON supports the following extra features:
 
-1. Comments (single-line comments: `#` and `//`, multi-line comments:`/*` `*/`)
-2. Non-Quoted strings and Single-Quoted strings
-3. Optional colon/comma delimiters
-4. An ASON file can have multiple root level objects
-5. If an ASON file has one root level object, the root level curly-braces are optional.
-6. Singular Name Elements (explained later)
-7. Nameless Object Fields (explained later)
-8. Tables (a concise way for representing a list of objects)
+1. Comments
+2. Non-Quoted strings
+3. Optional commas
+4. Trailing commas
+5. Optional root level curly-braces
+6. Multiple root level objects in a file
+7. A syntax to write list elements individually
+8. A syntax to write a list of common objects more concisely (called Tables)
 
-### ASON advanatages over JSON
+### ASON vs JSON
 
-1. Represents the same data with less characters
-2. Supports comments
-3. Easier to write (easier to read is probably more of an opinion)
-4. No problems with the last comma in an object or list
+JSON is great if you need a simple format for serializing data structures.  It falls short when it's used for dynamic content that is maintained by humans.  The lack of support for comments makes this use-case unnecessarily difficult.  It's  also very strict and a bit verbose with things like requiring keys to be quoted and not allowing trailing commas.  ASON attempts to remedy these problems, making it ideal for these types of use-cases.
 
 ### Examples
 
-Here's an example taken from [http://json.org/example](http://json.org/example):
+Here's an example json file taken from [http://json.org/example](http://json.org/example):
 ```json
 {"menu": {
   "id": "file",
@@ -36,20 +33,20 @@ Here's an example taken from [http://json.org/example](http://json.org/example):
 ```
 This JSON data is also valid ASON.  Let's use extra features 1 through 5 (see above) to make this data a little more concise:
 ```apacheconf
-menu {
-  id file
-  value File
-  popup {
-    menuitem [
-      {value New, onclick "CreateNewDoc()"}
-      {value Open, onclick "OpenDoc()"}
-      {value Close, onclick "CloseDoc()"}
+menu : {
+  id: file
+  value: File
+  popup: {
+    menuitem: [
+      {value: New, onclick:"CreateNewDoc()"}
+      {value: Open, onclick:"OpenDoc()"}
+      {value: Close, onclick:"CloseDoc()"}
       // {value Refresh, onlick "RefreshDoc()"} might add later
     ]
   }
 }
 ```
-ASON only requires delimiters that prevent ambiguity.  It requires `{curly braces}` around objects and `[square brackets]` around lists but does not require colons/commas to separate their fields/values.  Like JSON, ASON maintains an insensitivity to whitespace.  Also, note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
+Like JSON, ASON uses `{curly braces}` around objects and `[square brackets]` around lists but does not require commas to separate their values.  It also maintains an insensitivity to whitespace.  Also, note that the commas between the fields in the `menuitem` objects are optional, but were included because "one-line" objects can be hard to read without any delimiters.
 
 #### Strings
 
@@ -57,42 +54,77 @@ Since ASON supports non-quoted strings, it has no need to specify a syntax for n
 
 Both single and double quoted strings allow a user to write a single value that contains whitespace or control characters.  Double quoted strings support common escape sequences like JSON, and single quoted strings support any character between them (including newlines) and 2 escape sequences: `\\` and `\'`.
 
-#### Singular Name Elements
+#### A syntax to write list elements individually
 
-When inside an object's name/value section, a list field of that object can be represented using square brackets `[` and `]`, or each element can be listed separately using the `SingularName` of that list field.  Let's use the following object to see an example:
-```D
-object Person {
-    string name;
-    int age;
-    @SingularName("child")
-    Person[] children;
+The reason for this feature is to provide a mechanism to alleviate excessive indentation.  Lists are normally denoted using the square brackets `[` `]`.  However, if the list is a value of an object you can use the `+` character to indicate you want to include an element in that list.  So the following can be represented in the traditional syntax:
+```
+{
+  shapes:[
+    circle
+    square
+    rectangle
+  ]
 }
 ```
-Then the same data could be written using the square brackets:
+or using the new syntax:
+```
+{
+  shapes + circle
+  shapes + square
+  shapes + rectangle
+}
+```
+You can also use both
+```
+{
+  shapes : [circle, square]
+  shapes + rectangle
+}
+```
+even in the wrong order
+```
+{
+  shapes + rectangle
+  shapes : [circle, square]
+}
+```
+It's not highly recommended to use both, because using the traditional syntax more then once results in overriding the key with the new values.
+```
+{
+  shapes + rectangle
+  shapes : [circle, square] // shapes is [rectagle, circle, square]
+  shapes + triangle         // shapes is [rectagle, circle, square, triangle]
+  shapes : [octagon]        // shapes is [octagon]
+  shapes + [pentagon]       // shapes is [octagon, pentagon]
+}
+```
+
+#### Tables
+
+A table is a an array of common objects.  Such an array can be represented like this
 ```D
-name "Queen Elizabeth II"
-birthYear 1926
-children [
-    {name "Princess Anne" birthYear 1950}
-    {name "Prince Andrew" birthYear 1960
-        children [
-            {name "Princess Eugenie of York" birthYear 1990}
-            {name "Princess Beatrice of York" birthYear 1988}
-        ]
-    }
+// List of objects
+[
+{FirstName:"Jim"   ,LastName:"White" ,Occupation:"Banker" ,Age:28},
+{FirstName:"Lisa"  ,LastName:"Miller",Occupation:"Cashier",Age:42},
+{FirstName:"Bob"   ,LastName:"Jones" ,Occupation:"Manager",Age:35},
+{FirstName:"Ashley",LastName:"Brown" ,Occupation:"Teacher",Age:32}
 ]
 ```
-or using the SingularName:
-```D
-name "Queen Elizabeth II"
-birthYear 1926
-child {name "Princess Anne" birthYear 1950}
-child {name "Prince Andrew" 1960
-    child {name "Princess Eugenie of York" birthYear 1990}
-    child {name "Princess Beatrice of York" birthYear 1988}
-}
+However ASON provides a syntax to represent this type of data without having to include the same field names for every object.
 ```
+// Rewritten using the table syntax
+<FirstName LastName Occupation Age> [
+ "Jim"     "White"  "Banker"   28
+ "Lisa"    "Miller" "Cashier"  42
+ "Bob"     "Jones"  "Manager"  35
+ "Ashley"  "Brown"  "Teacher"  32
+]
+```
+
 #### Nameless Object Fields
+
+This last feature is not considered standard ASON.  If used, you are now using ASONE (ASON Extended) and your `.ason` file should be renamed to `.asone`. This feature is not included in standard ASON because it makes ASON files ambiguous unless you have a schema.
 
 In some situations there are special fields in a object that don't need to be named.  These special fields can optionally appear before the curly-brace section of an object without their field name and become "nameless".  Here's an example:
 ```D
@@ -132,67 +164,29 @@ This example looks much different than the original JSON, however, remember that
 menu file File{popup[New:CreateNewDoc(),Open:OpenDoc(),Close:CloseDoc]}
 ```
 
-#### Tables
-
-When representing an array of objects it can be cumbersome to rewrite the field names over and over.  Nameless fields could be used but can result in ASON that is hard to read.  Instead, a table could be used. Here's an example:
-```D
-// List of objects
-[
-{FirstName:"Jim"   ,LastName:"White" ,Occupation:"Banker" ,Age:28},
-{FirstName:"Lisa"  ,LastName:"Miller",Occupation:"Cashier",Age:42},
-{FirstName:"Bob"   ,LastName:"Jones" ,Occupation:"Manager",Age:35},
-{FirstName:"Ashley",LastName:"Brown" ,Occupation:"Teacher",Age:32}
-]
-// Rewritten using the table syntax
-<FirstName LastName Occupation Age> [
- "Jim"     "White"  "Banker"   28
- "Lisa"    "Miller" "Cashier"  42
- "Bob"     "Jones"  "Manager"  35
- "Ashley"  "Brown"  "Teacher"  32
-]
-```
-### Dictionary/Hash Map/Associative Array or whatever you call it
-
-For the sake of brevity we'll call this data structure a "map".
-A map uses the same syntax as an object.
-
-```D
-// Key type is string, Value type is string
-{
-  apple fruit
-  orange fruit
-  celery veggie
-}
-// Key type is number, Value type is string
-{
-  0 TheFirst
-  1 Second
-  100 TheLast
-}
-```
-
 ### What ASON doesn't do
 
 As of right now, ASON does not support special types.  This may change in the future but only for complex types.  The reason for this is so that if different organizations would like to share ASON files that contain complex literals such as date times, then instead of them having to agree upon a common format, they can use an already existing format.  However, maybe it would be better if ASON didn't try to define its own common types and just left it up to the application and organizations to choose an already existing format.  I'll have to think about this.
 
 ### Control Characters
 
-Characters | Description
------------|----------------------------------
-{  and }   | Used to delimit an object's "named fields"
-[  and ]   | Used to delimit a list
-;          | Used to mark the end of an object without a curly braces section
-,          | Used to optionally separate object fields or list elements
-"  and '   | Used to denote double-quoted and single-quoted strings
-\          | Used for escape sequences inside double quoted strings
-#  and //  | Single line comments
-/* and */  | Multiline comments
-< and >    | Used for tables
-=          | Not currently used but is reserved as a control character anyway
+Characters | Version | Description
+-----------|---------|-------------------------
+{  and }   |  ASON   | Used to delimit an object's "named fields"
+[  and ]   |  ASON   |  Used to delimit a list
+,          |  ASON   |  Used to optionally separate object fields or list elements
+"  and '   |  ASON   |  Used to denote double-quoted and single-quoted strings
+\          |  ASON   |  Used for escape sequences inside double quoted strings
+//         |  ASON   |  Single line comments
+/* and */  |  ASON   |  Multiline comments
+< and >    |  ASON   |  Used for tables
++          |  ASON   |  Used to add an item to an array
+;          |  ASONE  |  Used to mark the end of an object without a curly braces section
+=          |  NONE   |  Not currently used but is reserved as a control character anyway
 
 ### Grammar
 Note: This format is NOT whitespace sensitive, even to newlines.
-
+This grammar handles ASONE:
 ```
 ason ::= '{'? name_values '}'? | ('{' name_values '}' ','?)*
 
@@ -217,7 +211,6 @@ string   ::= any_non_whitespace_or_control_character+ |
 control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
                       '"' | "'" | '\' | '#' | '/' | '*'
 ```	
-
 ##### ason
 ![Object Grammar Rule](http://marler8997.github.io/images/ason.png)
 ##### object
@@ -238,6 +231,29 @@ control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
 ![Object Grammar Rule](http://marler8997.github.io/images/control_character.png)
 
 
+This grammas should be sufficient for ASON:
+```
+ason ::= '{'? name_values '}'? | ('{' name_values '}' ','?)*
+
+object ::= '{' name_values '}'
+
+name_values ::= ( string ':' value ','?)*
+
+list   ::= '[' (value ','?)* ']'
+
+table  ::= '<' (string ','?)* '>' list
+
+value ::=  list | table | string | object
+
+string   ::= any_non_whitespace_or_control_character+ |
+           "'" ( any_char_except_single_quote_or_backslash |
+                 '\' ['\] )* "'" |
+          '"' ( ( any_char_except_quote_or_backslash )* |
+                  '\' (["\/bfnrt]|u FourHexDigits) ) '"'
+
+control_character ::= '{' | '}' | '[' | ']' | '<' | '>' | ';' | ',' |
+                      '"' | "'" | '\' | '#' | '/' | '*' | '+'
+```
 
 ### ASON to JSON Converter
 If the ASON does not use any nameless fields, then it can easily be converted to JSON.
